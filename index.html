@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="نظام حسابات وتكاليف CREVO: اليومية، المبيعات، المشتريات، المخزون، أوامر التصنيع، القوائم المالية والرسوم البيانية.">
+<meta name="theme-color" content="#1c1f22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>CREVO</title>
+<style>
+:root{--green:#1c1f22;--green2:#2e3236;--green3:#4a5056;--gold:#c8a261;--gold-light:#f3e7cf;--text:#1d2124;--muted:#5d6267;--bg:#f5f3ef;--white:#fffefb;--line:#e4dfd6;--tint:#f2eee6;--red:#8a382c;--nav-width:220px;color-scheme:light;font:15px/1.55 Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);margin:0}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:var(--green2);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--white);border:1px solid #d6cfc2;border-radius:8px;padding:7px 12px;min-height:40px;font-weight:700;text-decoration:none}
+button:hover,.button:hover{background:var(--tint);border-color:var(--green3)}
+button.primary{color:white;background:var(--green2);border-color:var(--green2)}
+button.primary:hover{background:var(--green3)}
+button.danger{color:var(--red)}
+button.small,.button.small{padding:4px 7px;min-height:32px;font-size:.8rem}
+:focus-visible{outline:2px solid #936128;outline-offset:2px}
+.app{min-height:100vh}
+.sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:var(--nav-width);background:var(--green);color:var(--white);overflow-y:auto;padding:20px 13px 55px;z-index:2;border-inline-end:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--white);margin:0 2px 19px}
+.brand-mark{width:40px;height:40px;display:grid;place-items:center;flex:none;background:#fffefb;border-radius:10px;box-shadow:0 0 0 2px var(--gold)}.brand-mark svg{width:30px;height:30px}.brand strong{letter-spacing:.12em;font-size:1.15rem}
+.brand small{display:block;color:#cfc6b6;font-size:.74rem}
+#navigation{display:grid;gap:4px}
+#navigation a{display:block;padding:8px 10px;text-decoration:none;color:#e7e2d9;border-radius:7px;font-size:.91rem}
+#navigation a:hover{background:#2e3236}
+#navigation a[aria-current=page]{background:#3a3f44;color:white;font-weight:700;border-inline-start:3px solid var(--gold)}
+.sidebar-foot{margin-top:22px;color:#cfc6b6;font-size:.75rem;padding-inline:8px}
+.workspace{margin-inline-start:var(--nav-width);min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px clamp(13px,3vw,32px);background:var(--white);border-bottom:1px solid var(--line)}
+.top small{color:var(--muted);font-size:.82rem}
+h1{font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1.3}
+h2{font-size:1.12rem}
+h3{font-size:1rem}
+main{width:min(100%,1450px);margin:auto;padding:16px clamp(12px,3vw,32px) 24px}
+.actions,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.toolbar button{white-space:nowrap}
+.count{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:999px;margin-inline-start:6px;background:#f2e3c6;color:#563d1b;font-size:.78rem}
+.attachment-list .attachment-row{justify-content:space-between;border:1px solid var(--line);border-radius:7px;padding:6px 8px;overflow-wrap:anywhere}
+.attachment-list .attachment-row button{flex:none}
+.attachment-preview{padding:8px;border:1px solid var(--line);border-radius:8px}
+.attachment-button{color:var(--green2)}
+.tabs{margin:0 0 12px}
+.tabs button[aria-pressed=true]{background:var(--green2);color:white;border-color:var(--green2)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));gap:9px;margin-bottom:13px}
+.metric{padding:12px 14px;background:var(--white);border:1px solid var(--line);border-top:3px solid #d6cfc2;border-radius:10px}
+.metric:first-child{border-top-color:var(--gold);background:#faf5ea}
+.metric dt{font-size:.83rem;color:var(--muted)}
+.metric dd{font-weight:700;font-size:1.35rem;margin-block:4px 0;font-variant-numeric:tabular-nums}
+.metric small{display:block;color:var(--muted);font-size:.74rem}
+.panel{background:var(--white);border:1px solid var(--line);padding:clamp(10px,2vw,16px);border-radius:10px;margin-bottom:11px;box-shadow:0 2px 4px #1c1f2208}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 7px;text-align:start;vertical-align:top}
+th{background:var(--tint);white-space:nowrap}
+tbody tr:nth-child(even){background:#faf8f4}
+.number{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.number{font-weight:700}
+.sub{display:block;color:var(--muted);font-size:.77rem;margin-top:2px}
+.bad{color:var(--red)}
+.empty,.note{color:var(--muted);font-size:.86rem;padding-block:5px}
+.tag{display:inline-block;background:var(--tint);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:.78rem}
+.notice{background:#faf2e0;border:1px solid #e3c991;border-radius:8px;padding:8px 11px;margin-bottom:9px;color:#684e27;font-size:.86rem}
+.status{position:fixed;inset-block-end:12px;inset-inline-end:12px;z-index:4;max-width:min(560px,calc(100% - 24px));padding:9px 13px;color:white;background:#2e3236;border-radius:8px;box-shadow:0 4px 15px #182b2988}
+.status.error{background:#883b31}
+form,.fields{display:grid;gap:10px}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+label{display:grid;gap:3px;font-size:.85rem;color:var(--muted)}
+label span{color:var(--text)}
+input,select,textarea{width:100%;min-width:0;min-height:40px;padding:6px 8px;border:1px solid #d0c8ba;border-radius:7px;background:white}
+input[type=checkbox]{width:auto;min-height:0;accent-color:var(--green)}
+input[inputmode=decimal],input[type=date]{font-variant-numeric:tabular-nums}
+textarea{resize:vertical}
+input[type=file]{font-size:.8rem}
+dialog{width:min(740px,100% - 24px);max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--text);padding:14px}
+dialog::backdrop{background:#1c1f22a8}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.line-row{padding:8px;border:1px solid var(--line);border-radius:7px;background:#faf8f4;margin-top:5px}
+input:invalid[aria-invalid=true]{border-color:var(--red)}
+.error-text{color:var(--red);font-size:.86rem}
+.attachment-list{display:grid;gap:5px}
+#dialog img{max-width:100%;max-height:68vh;object-fit:contain}
+#dialog iframe{width:100%;height:min(68vh,620px);border:1px solid var(--line)}
+.print-only,#print-sheet{display:none}
+.noscript{padding:20px}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 11px}
+.chart{width:100%;height:auto;display:block;direction:ltr}
+.chart text{font:11px Tahoma,Arial,sans-serif;fill:var(--muted)}
+.chart .grid-line{stroke:var(--line)}
+.chart .axis{stroke:#a9bcae}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.hbars{display:grid;gap:8px}
+.hbar{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:8px;align-items:center;font-size:.85rem}
+.hbar .track{height:12px;background:var(--tint);border-radius:99px;overflow:hidden}
+.hbar .fill{display:block;height:100%;border-radius:99px;min-width:2px}
+.donut-wrap{display:grid;grid-template-columns:minmax(140px,190px) 1fr;gap:14px;align-items:center}
+.donut-wrap .legend{display:grid;gap:5px}
+.welcome{background:linear-gradient(135deg,var(--green),var(--green3));color:#fff;border:0}
+.welcome h2{color:#fff}
+.welcome p{color:#e3efe6;margin-top:4px}
+.welcome .actions{margin-top:12px}
+.welcome{border-inline-start:4px solid var(--gold)}
+.welcome button{color:var(--text)}
+.welcome button.primary{background:var(--gold);border-color:var(--gold);color:#1c1f22}
+@media(max-width:700px){.chart text{font-size:19px}.donut-wrap{grid-template-columns:1fr}.donut-wrap svg{max-width:210px;margin:auto}.hbar{grid-template-columns:1fr auto}.hbar .track{grid-column:1/-1;grid-row:2}}
+@media print{.chart-grid{display:block}.chart-grid>.panel{break-inside:avoid}}
+@media(max-width:900px){:root{--nav-width:175px}}
+@media(max-width:700px){
+  .sidebar{position:static;width:auto;overflow:visible;padding:10px 9px 8px;border-inline:0;border-bottom:3px solid var(--gold)}
+  .brand{margin-bottom:8px}
+  #navigation{display:flex;overflow:auto;white-space:nowrap;scrollbar-width:thin;padding-bottom:2px}
+  #navigation a{padding:7px 8px}
+  .sidebar-foot{display:none}
+  .workspace{margin-inline-start:0}
+  .top{padding:10px 11px}
+  .metrics{grid-template-columns:1fr 1fr}
+  .metric{padding:9px}
+  .metric dd{font-size:1.05rem}
+  .table-wrap{overflow:visible}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block}
+  table.cards thead{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+  table.cards tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:0 6px;border:1px solid var(--line);border-radius:8px;margin-block:6px;padding:5px}
+  table.cards td{padding:4px;border:0;min-width:0;overflow-wrap:break-word}
+  table.cards td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.72rem}
+  table.cards td.wide{grid-column:1/-1}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body,.app,.top{background:white;color:#192b25}
+  .sidebar,.no-print,dialog,.status{display:none!important}
+  .workspace{margin:0}
+  .top,main{padding:4px 0}
+  .panel{border-color:#aebdb1;box-shadow:none}
+  .table-wrap{overflow:visible}
+  tr,.metric{break-inside:avoid}
+  table{font-size:9.5pt}
+  th,td{padding:4px;white-space:normal}
+  .print-only{display:block}
+  body.print-document .app{display:none}
+  body.print-document #print-sheet{display:block}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 46 C18 22 38 12 58 14 C44 18 32 26 26 40 Z" fill="#1c1f22"/></svg></span><span><strong id="brand">CREVO</strong><small>أشكال تنبض بالحياة · الحسابات والتصنيع</small></span></a>
+    <nav id="navigation" aria-label="أقسام البرنامج"></nav>
+    <div class="sidebar-foot">جميع المبالغ بالريال السعودي</div>
+  </aside>
+  <div class="workspace">
+    <header class="top">
+      <div><small id="top-context">CREVO</small><h1 id="page-title">لوحة المعلومات</h1></div>
+      <div class="actions toolbar no-print" aria-label="أدوات الصفحة">
+        <button type="button" class="primary" id="global-add">إضافة حركة</button>
+        <button type="button" id="print-page">طباعة / PDF</button>
+        <button type="button" id="export-page">تصدير</button>
+        <button type="button" id="alerts-button">التنبيهات <span class="count" id="alert-count" hidden></span></button>
+      </div>
+    </header>
+    <main id="content" tabindex="-1"></main>
+    <div class="status" role="status" id="status" hidden></div>
+  </div>
+</div>
+<noscript><div class="noscript">افتح هذا الملف في متصفح يدعم JavaScript لتشغيل برنامج الحسابات.</div></noscript>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" id="close-dialog" aria-label="إغلاق">إغلاق</button></div>
+  <div id="dialog-content"></div>
+</dialog>
+<div id="print-sheet"></div>
+<script id="book-data" type="application/json">
+{
+  "version": 3,
+  "key": "corian-ledger-v3",
+  "revision": 0,
+  "nextNo": 1,
+  "profile": {
+    "name": "CREVO"
+  },
+  "accounts": [],
+  "parties": [],
+  "materials": [],
+  "jobs": [],
+  "audit": [],
+  "events": []
+}
+</script>
+<script>
+'use strict';
+const accounts = [
+  ['1000','البنك','asset','cash'], ['1010','الخزينة','asset','cash'],
+  ['1100','ذمم العملاء','asset','control'], ['1120','مخزون المواد الخام','asset','control'],
+  ['1130','أعمال تحت التنفيذ','asset','control'], ['1150','العهد تحت التسوية','asset','control'],
+  ['1160','مبالغ قابلة للاسترداد','asset','control'], ['1170','ضريبة مدخلات','asset',''],
+  ['1200','المعدات والأصول الثابتة','asset','control'], ['1290','مجمع الإهلاك','asset','control'],
+  ['2100','ذمم الموردين','liability','control'], ['2110','دفعات عملاء مقدمة','liability','control'],
+  ['2130','ضريبة مخرجات','liability',''], ['2200','التمويل المستحق','liability',''],
+  ['3000','رأس المال','equity',''], ['3050','أرصدة افتتاحية مقابلة','equity',''],
+  ['4000','إيرادات أعمال الكوريان','revenue',''], ['4050','أرباح بيع أصول','revenue',''],
+  ['5000','تكلفة الأعمال المسلّمة','cogs',''], ['6100','مصروفات المصنع','expense',''],
+  ['6110','مصروفات إدارية','expense',''], ['6120','صيانة وتجهيزات تشغيلية','expense',''],
+  ['6130','مصروف الإهلاك','expense',''], ['6140','خسائر مخزون','expense',''],
+  ['6150','خسائر بيع أصول','expense','']
+].map(([id,name,type,role]) => ({id,name,type,role}));
+
+const kindNames = {
+  sale:'فاتورة مبيعات', purchase:'فاتورة مشتريات', collect:'سند قبض من عميل', pay:'سند دفع لمورد',
+  customerDeposit:'دفعة مقدمة من عميل', applyDeposit:'تطبيق دفعة مقدمة', advance:'صرف عهدة',
+  recoverable:'صرف مبلغ قابل للاسترداد', recoverRefund:'قبض استرداد', settleAdvance:'تسوية بمستند',
+  expense:'صرف مصروف أو تكلفة مباشرة', transfer:'تحويل داخلي', financeIn:'قبض تمويل', financeOut:'رد تمويل',
+  asset:'شراء أصل نقدًا', depreciation:'إهلاك أصل', disposal:'بيع أصل',
+  stockIssue:'صرف مواد لأمر تصنيع', stockGain:'إضافة أو جرد مخزون', stockLoss:'تسوية نقص مخزون',
+  jobClose:'إقفال أمر تصنيع', opening:'رصيد افتتاحي', openAR:'رصيد افتتاحي لعميل',
+  openAP:'رصيد افتتاحي لمورد', journal:'قيد يومية متعدد الأطراف'
+};
+const groups = {
+  materials:'مواد خام وألواح كوريان', cutting:'قص وتشغيل CNC',
+  forming:'قوالب وتشكيل حراري', finishing:'تشطيب وتركيب',
+  labor:'أجور تصنيع وتركيب', delivery:'نقل وتوصيل', other:'تكاليف مباشرة أخرى'
+};
+const accountGroups = {asset:'الأصول',liability:'الالتزامات',equity:'حقوق الملكية',revenue:'الإيرادات',cogs:'تكلفة الأعمال المسلّمة',expense:'المصروفات'};
+const flows = {operating:'التشغيل',investing:'الاستثمار',financing:'التمويل'};
+const inventoryKinds = ['stockIssue','stockGain','stockLoss'];
+const salesKinds = ['sale','collect','customerDeposit','applyDeposit','openAR'];
+const buyKinds = ['purchase','pay','openAP'];
+const numeral = new Intl.NumberFormat('en-SA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const unitNumeral = new Intl.NumberFormat('en-SA',{maximumFractionDigits:3});
+const money = cents => numeral.format(cents / 100);
+const units = quantity => unitNumeral.format(quantity / 1000);
+const normalizeText = value => String(value ?? '').trim().replace(/\s+/g,' ');
+const limit = 1e13;
+const systemToday = () => {
+  const parts = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Riyadh'}).formatToParts(new Date());
+  return ['year','month','day'].map(key => parts.find(part => part.type === key).value).join('-');
+};
+const newId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+function readDecimal(value, places) {
+  const clean = String(value ?? '').trim()
+    .replace(/[٠-٩]/g,digit => String(digit.charCodeAt(0)-1632))
+    .replace(/[۰-۹]/g,digit => String(digit.charCodeAt(0)-1776))
+    .replace(/[\s٬,]/g,'').replace(/٫/g,'.');
+  if (!clean) return 0;
+  const [whole, decimal = '', ...invalid] = clean.split('.');
+  if (invalid.length || !/^\d+$/.test(whole) || !/^\d*$/.test(decimal) || decimal.length > places) return NaN;
+  const number = Number(whole) * 10 ** places + Number(decimal.padEnd(places,'0'));
+  return Number.isSafeInteger(number) && number <= limit ? number : NaN;
+}
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
+}
+function need(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function numberOK(value, allowZero = false) {
+  return Number.isSafeInteger(value) && value <= limit && (allowZero ? value >= 0 : value > 0);
+}
+function scale(amount, numerator, denominator) {
+  const n = BigInt(amount) * BigInt(numerator);
+  const d = BigInt(denominator);
+  const result = Number((n + d / 2n) / d);
+  need(Number.isSafeInteger(result) && result <= limit,'القيمة الناتجة تتجاوز الحد المسموح.');
+  return result;
+}
+function makeMap(records, label) {
+  need(Array.isArray(records),'جدول البيانات غير صالح.');
+  const map = new Map();
+  for (const record of records) {
+    need(record && typeof record.id === 'string' && record.id && !map.has(record.id),'يوجد معرّف مكرر أو غير صالح في ' + label + '.');
+    map.set(record.id,record);
+  }
+  return map;
+}
+function initialModel(previous) {
+  return {
+    version:3, key:'corian-ledger-v3', revision:0, nextNo:3,
+    profile:{name:'CREVO'}, accounts:[], parties:[], materials:[], jobs:[], audit:[],
+    events:previous.map((item,index) => ({
+      id:item.id, no:index+1, date:item.date, kind:item.type, name:item.name,
+      amount:item.amount, cash:'1000', ref:item.reference.replace(/^مرجع البنك\s*/,''), attachments:[]
+    }))
+  };
+}
+function derive(book, asOf = '9999-12-31') {
+  need(book?.version === 3 && typeof book.key === 'string' && Array.isArray(book.audit) &&
+    (typeof book.profile?.name === 'string'), 'هذه النسخة لا تتوافق مع برنامج حسابات المصنع.');
+  const chart = makeMap([...accounts,...book.accounts],'دليل الحسابات');
+  const parties = makeMap(book.parties,'الأطراف');
+  const materials = makeMap(book.materials,'المواد');
+  const jobs = makeMap(book.jobs,'أوامر التصنيع');
+  const events = makeMap(book.events,'الحركات');
+  const stock = new Map([...materials.keys()].map(id => [id,{qty:0,cost:0}]));
+  const costs = new Map([...jobs.keys()].map(id => [id,{wip:0,total:0,released:0,revenue:0,receipts:0,closed:false,items:new Map()}]));
+  const invoices = new Map();
+  const recoveries = new Map();
+  const assetRegister = new Map();
+  const deposits = new Map();
+  const entries = [];
+  const numbers = new Set();
+  const references = new Set();
+
+  for (const event of events.values()) {
+    need(validDate(event.date) && Number.isSafeInteger(event.no) && event.no > 0 && !numbers.has(event.no) &&
+      Object.hasOwn(kindNames,event.kind), 'يوجد تاريخ أو نوع أو رقم غير صالح في دفتر اليومية.');
+    numbers.add(event.no);
+  }
+  const chronological = [...events.values()].sort((a,b) => a.date.localeCompare(b.date) || a.no-b.no);
+
+  const cashAccount = id => {
+    need(chart.get(id)?.role === 'cash','اختر الحساب البنكي أو الخزينة.');
+    return id;
+  };
+  const ordinary = id => {
+    need(chart.has(id) && chart.get(id).role !== 'control','اختر حسابًا صالحًا من دليل الحسابات. تُسجّل الحسابات المساعدة من أقسامها.');
+    return id;
+  };
+  const partyRole = (id, role) => need(parties.has(id) && [role,'both'].includes(parties.get(id).role),'اختر طرفًا مسجلًا من النوع المناسب.');
+  const stockEntry = id => {
+    need(stock.has(id),'اختر مادة مسجّلة في المخزون.');
+    return stock.get(id);
+  };
+
+  for (const event of chronological) {
+    if (event.date > asOf) break;
+    const lines = [];
+    let flow = 'operating';
+    let cashSplit;
+    const add = (account, debit, credit) => {
+      need(chart.has(account),'الحساب المختار غير موجود.');
+      need(numberOK(debit,true) && numberOK(credit,true) && !(debit && credit),'أحد أطراف القيد يحتوي على مبلغ غير صالح.');
+      if (debit || credit) lines.push({account,debit,credit});
+    };
+    const pair = (debit, credit, amount) => {
+      need(debit !== credit,'يجب أن يختلف الحساب المدين عن الحساب الدائن.');
+      add(debit,amount,0);
+      add(credit,0,amount);
+    };
+    const directCost = (job, group, amount) => {
+      const tracked = costs.get(job);
+      need(tracked && Object.hasOwn(groups,group),'اختر أمر تصنيع وبند تكلفة مباشرة.');
+      tracked.total += amount;
+      tracked.items.set(group,(tracked.items.get(group) || 0) + amount);
+      if (tracked.closed) {
+        tracked.released += amount;
+        return '5000';
+      }
+      tracked.wip += amount;
+      return '1130';
+    };
+    const addStock = (material, qty, amount) => {
+      need(numberOK(qty),'أدخل كمية صحيحة أكبر من صفر.');
+      const item = stockEntry(material);
+      item.qty += qty;
+      item.cost += amount;
+      need(item.qty <= limit && item.cost <= limit,'رصيد المخزون يتجاوز الحد المسموح.');
+    };
+    const takeStock = (material, qty) => {
+      need(numberOK(qty),'أدخل كمية صحيحة أكبر من صفر.');
+      const item = stockEntry(material);
+      need(qty <= item.qty,'الكمية تتجاوز مخزون «' + materials.get(material).name + '» في تاريخ الحركة.');
+      const value = scale(item.cost,qty,item.qty);
+      item.qty -= qty;
+      item.cost -= value;
+      return value;
+    };
+    const createAsset = (id,name,value) => {
+      need(normalizeText(name),'أدخل اسم الأصل.');
+      assetRegister.set(id,{id,name,date:event.date,value,depreciation:0,disposal:null});
+    };
+    const amount = event.amount;
+    try {
+      switch (event.kind) {
+        case 'sale':
+        case 'purchase': {
+          const isSale = event.kind === 'sale';
+          partyRole(event.party,isSale ? 'customer' : 'supplier');
+          need(!event.due || validDate(event.due) && event.due >= event.date,'الاستحقاق يجب أن يقع في تاريخ الفاتورة أو بعده.');
+          need(Array.isArray(event.items) && event.items.length,'أضف بندًا واحدًا على الأقل.');
+          const reference = normalizeText(event.ref).toLocaleLowerCase();
+          if (reference) {
+            const key = isSale ? 'sale:' + reference : 'purchase:' + event.party + ':' + reference;
+            need(!references.has(key),'رقم الفاتورة مسجّل بالفعل.');
+            references.add(key);
+          }
+          let base = 0;
+          let capital = 0;
+          for (const [index,item] of event.items.entries()) {
+            need(numberOK(item.qty) && numberOK(item.unit),'أدخل كمية وسعر وحدة أكبر من صفر.');
+            const amount = scale(item.unit,item.qty,1000);
+            need(numberOK(amount),'قيمة بند الفاتورة أقل من هللة واحدة أو تتجاوز الحد المسموح.');
+            need(item.label || item.material,'أدخل وصف بند الفاتورة.');
+            base += amount;
+            if (isSale) continue;
+            if (item.category === 'stock') {
+              addStock(item.material,item.qty,amount);
+              add('1120',amount,0);
+            } else if (item.category === 'job') {
+              add(directCost(item.job,item.group,amount),amount,0);
+            } else if (item.category === 'asset') {
+              createAsset(event.id + '/' + index,item.label,amount);
+              add('1200',amount,0);
+              capital += amount;
+            } else {
+              need(item.category === 'expense' && ['6100','6110','6120'].includes(item.account),'اختر تصنيف بند المشتريات.');
+              add(item.account,amount,0);
+            }
+          }
+          const tax = event.tax ?? 0;
+          need(numberOK(tax,true) && numberOK(base+tax),'مبلغ الضريبة أو إجمالي الفاتورة غير صالح.');
+          const total = base+tax;
+          if (isSale) {
+            add('1100',total,0);
+            add('4000',0,base);
+            add('2130',0,tax);
+            if (event.job) {
+              need(costs.has(event.job) && jobs.get(event.job).party === event.party,'العميل يجب أن يطابق عميل أمر التصنيع.');
+              costs.get(event.job).revenue += base;
+            }
+          } else {
+            add('1170',tax,0);
+            add('2100',0,total);
+          }
+          invoices.set(event.id,{event,total,base,tax,capital,balance:total,customer:isSale});
+          break;
+        }
+        case 'openAR':
+        case 'openAP': {
+          const customer = event.kind === 'openAR';
+          partyRole(event.party,customer ? 'customer' : 'supplier');
+          need(numberOK(amount),'أدخل رصيدًا صحيحًا أكبر من صفر.');
+          need(!event.due || validDate(event.due),'أدخل تاريخ استحقاق صالحًا.');
+          pair(customer ? '1100' : '3050',customer ? '3050' : '2100',amount);
+          invoices.set(event.id,{event,total:amount,base:amount,tax:0,capital:0,balance:amount,customer});
+          break;
+        }
+        case 'collect':
+        case 'pay':
+        case 'applyDeposit': {
+          need(numberOK(amount),'أدخل مبلغ سداد أكبر من صفر.');
+          const paying = event.kind === 'pay';
+          const invoice = invoices.get(event.link);
+          need(invoice && invoice.customer === !paying,'اختر الفاتورة المسجّلة قبل السداد.');
+          need(amount <= invoice.balance,'مبلغ السداد يتجاوز المتبقي على الفاتورة.');
+          const previouslyPaid = invoice.total-invoice.balance;
+          invoice.balance -= amount;
+          if (paying) {
+            pair('2100',cashAccount(event.cash),amount);
+            // Use cumulative rounding to keep split payments consistent with the full invoice.
+            const investing = scale(invoice.capital,previouslyPaid+amount,invoice.base) -
+              scale(invoice.capital,previouslyPaid,invoice.base);
+            cashSplit = {investing:-investing,operating:investing-amount};
+          } else if (event.kind === 'applyDeposit') {
+            const balance = deposits.get(invoice.event.party) || 0;
+            need(amount <= balance,'المبلغ يتجاوز الدفعات المقدمة المتاحة لهذا العميل.');
+            deposits.set(invoice.event.party,balance-amount);
+            pair('2110','1100',amount);
+          } else {
+            pair(cashAccount(event.cash),'1100',amount);
+          }
+          if (invoice.event.job) costs.get(invoice.event.job).receipts += amount;
+          break;
+        }
+        case 'customerDeposit':
+          partyRole(event.party,'customer');
+          need(numberOK(amount),'أدخل مبلغًا أكبر من صفر.');
+          pair(cashAccount(event.cash),'2110',amount);
+          deposits.set(event.party,(deposits.get(event.party) || 0) + amount);
+          break;
+        case 'advance':
+        case 'recoverable':
+          need(normalizeText(event.name) && numberOK(amount),'أدخل بيانًا ومبلغًا أكبر من صفر.');
+          pair(event.kind === 'advance' ? '1150' : '1160',cashAccount(event.cash),amount);
+          recoveries.set(event.id,{event,balance:amount,account:event.kind === 'advance' ? '1150' : '1160'});
+          break;
+        case 'recoverRefund':
+        case 'settleAdvance': {
+          const original = recoveries.get(event.link);
+          need(original,'اختر الدفعة السابقة المراد تسويتها.');
+          need(numberOK(amount) && amount <= original.balance,'مبلغ التسوية يتجاوز المتبقي على هذه الدفعة.');
+          original.balance -= amount;
+          const debit = event.kind === 'recoverRefund' ? cashAccount(event.cash)
+            : event.job ? directCost(event.job,event.group,amount) : event.debit;
+          if (event.kind === 'settleAdvance') need(event.job || ['6100','6110','6120'].includes(debit),'اختر حساب المصروف الفعلي أو أمر التصنيع.');
+          pair(debit,original.account,amount);
+          break;
+        }
+        case 'expense':
+          need(numberOK(amount) && normalizeText(event.name),'أدخل وصف المصروف ومبلغه.');
+          need(event.job || ['6100','6110','6120'].includes(event.debit),'اختر بند المصروف.');
+          pair(event.job ? directCost(event.job,event.group,amount) : event.debit,cashAccount(event.cash),amount);
+          break;
+        case 'transfer':
+          need(numberOK(amount),'أدخل مبلغ التحويل.');
+          pair(cashAccount(event.target),cashAccount(event.cash),amount);
+          break;
+        case 'financeIn':
+        case 'financeOut': {
+          need(numberOK(amount) && ['2200','3000'].includes(event.debit) && normalizeText(event.name),'أدخل بيان التمويل ومبلغه وحسابه.');
+          const cash = cashAccount(event.cash);
+          pair(event.kind === 'financeIn' ? cash : event.debit,event.kind === 'financeIn' ? event.debit : cash,amount);
+          flow = 'financing';
+          break;
+        }
+        case 'asset':
+          need(numberOK(amount),'أدخل قيمة الأصل.');
+          createAsset(event.id,event.name,amount);
+          pair('1200',cashAccount(event.cash),amount);
+          flow = 'investing';
+          break;
+        case 'depreciation': {
+          const asset = assetRegister.get(event.link);
+          need(asset && !asset.disposal && numberOK(amount) && amount <= asset.value-asset.depreciation,'تحقق من الأصل والمبلغ المتبقي للإهلاك.');
+          asset.depreciation += amount;
+          pair('6130','1290',amount);
+          break;
+        }
+        case 'disposal': {
+          const asset = assetRegister.get(event.link);
+          need(asset && !asset.disposal && numberOK(amount,true),'تحقق من الأصل وقيمة البيع.');
+          const net = asset.value-asset.depreciation;
+          add(amount ? cashAccount(event.cash) : '1000',amount,0);
+          add('1290',asset.depreciation,0);
+          add('1200',0,asset.value);
+          add('6150',Math.max(net-amount,0),0);
+          add('4050',0,Math.max(amount-net,0));
+          asset.disposal = event;
+          flow = 'investing';
+          break;
+        }
+        case 'stockIssue': {
+          const value = takeStock(event.material,event.qty);
+          const debit = directCost(event.job,'materials',value);
+          pair(debit,'1120',value);
+          break;
+        }
+        case 'stockGain':
+          need(numberOK(amount,true),'أدخل تكلفة كمية الإضافة.');
+          addStock(event.material,event.qty,amount);
+          pair('1120',event.opening ? '3050' : '6140',amount);
+          if (event.opening) flow = 'opening';
+          break;
+        case 'stockLoss':
+          pair('6140','1120',takeStock(event.material,event.qty));
+          break;
+        case 'jobClose': {
+          const job = costs.get(event.job);
+          need(job && !job.closed,'أمر التصنيع مغلق بالفعل أو غير موجود.');
+          const cost = job.wip;
+          job.closed = true;
+          job.wip = 0;
+          job.released += cost;
+          pair('5000','1130',cost);
+          break;
+        }
+        case 'opening':
+        case 'journal': {
+          need(normalizeText(event.name) && Array.isArray(event.lines) && event.lines.length >= 2,'أدخل البيان وطرفين على الأقل للقيد.');
+          if (event.kind === 'opening') flow = 'opening';
+          else {
+            need(Object.hasOwn(flows,event.flow),'اختر تصنيف التدفق النقدي للقيد.');
+            flow = event.flow;
+          }
+          for (const line of event.lines) {
+            const account = ordinary(line.account);
+            if (event.kind === 'opening') need(['asset','liability','equity'].includes(chart.get(account).type),'الأرصدة الافتتاحية للحسابات الدائمة.');
+            need(line.debit || line.credit,'أدخل قيمة مدين أو دائن لكل سطر.');
+            add(account,line.debit,line.credit);
+          }
+          break;
+        }
+      }
+      const debit = lines.reduce((total,line) => total+line.debit,0);
+      const credit = lines.reduce((total,line) => total+line.credit,0);
+      need(debit === credit && Number.isSafeInteger(debit),'القيد غير متوازن.');
+      if (!lines.length) need(['stockIssue','stockGain','stockLoss','jobClose'].includes(event.kind),'أدخل حركة ذات قيمة.');
+      const cash = lines.filter(line => chart.get(line.account).role === 'cash').reduce((total,line) => total+line.debit-line.credit,0);
+      entries.push({event,lines,debit,credit,cash,flow,cashSplit});
+    } catch (error) {
+      throw new Error('الحركة ' + event.no + ' (' + kindNames[event.kind] + ')، ' + error.message);
+    }
+  }
+  return {book,chart,parties,materials,jobs,stock,costs,invoices,recoveries,assetRegister,deposits,entries};
+}
+
+function statements(state, from = '', to = '9999-12-31') {
+  const balances = new Map([...state.chart.keys()].map(id => [id,{opening:0,debit:0,credit:0,closing:0}]));
+  const cashFlow = {opening:0,operating:0,investing:0,financing:0,closing:0};
+  let hasOpeningCash = false;
+  for (const entry of state.entries) {
+    if (entry.event.date > to) break;
+    const before = from && entry.event.date < from;
+    if (entry.flow === 'opening' && entry.lines.some(line => state.chart.get(line.account).role === 'cash')) hasOpeningCash = true;
+    for (const line of entry.lines) {
+      const balance = balances.get(line.account);
+      balance.closing += line.debit-line.credit;
+      if (before) balance.opening += line.debit-line.credit;
+      else {
+        balance.debit += line.debit;
+        balance.credit += line.credit;
+      }
+    }
+    cashFlow.closing += entry.cash;
+    if (before || entry.flow === 'opening') cashFlow.opening += entry.cash;
+    else if (entry.cashSplit) {
+      cashFlow.operating += entry.cashSplit.operating;
+      cashFlow.investing += entry.cashSplit.investing;
+    } else cashFlow[entry.flow] += entry.cash;
+  }
+  const income = {revenue:0,cogs:0,expense:0,result:0};
+  const position = {asset:0,liability:0,equity:0,earnings:0,difference:0};
+  for (const [id,balance] of balances) {
+    const type = state.chart.get(id).type;
+    if (type === 'revenue') income.revenue += balance.credit-balance.debit;
+    if (type === 'cogs' || type === 'expense') income[type] += balance.debit-balance.credit;
+    if (type === 'asset') position.asset += balance.closing;
+    else if (type === 'liability' || type === 'equity') position[type] -= balance.closing;
+    else position.earnings -= balance.closing;
+  }
+  income.result = income.revenue-income.cogs-income.expense;
+  position.difference = position.asset-position.liability-position.equity-position.earnings;
+  return {balances,cashFlow,income,position,hasOpeningCash};
+}
+function serializeData(data) {
+  return JSON.stringify(data).replace(/</g,'\\u003c');
+}
+
+const routes = {
+  dashboard:'لوحة المعلومات', journal:'اليومية العامة', sales:'المبيعات والعملاء',
+  purchases:'المشتريات والموردون', cash:'البنوك والخزينة', inventory:'المخزون',
+  jobs:'أوامر التصنيع', assets:'الأصول الثابتة', reports:'القوائم المالية', charts:'الرسوم البيانية والتحليل', alerts:'التنبيهات', settings:'الإعدادات والنسخ الاحتياطي'
+};
+const reportTypes = {trial:'ميزان المراجعة', income:'قائمة الدخل', position:'المركز المالي', flow:'التدفقات النقدية', ledger:'كشف حساب', vat:'ملخص الضريبة'};
+const standardExpenses = [['6100','مصروفات المصنع'],['6110','مصروفات إدارية'],['6120','صيانة وتجهيزات تشغيلية']];
+const productTypes = ['كاونتر','ألواح موجية','مشربية مضيئة','تكسية وخلفيات','منتج حسب الطلب'];
+const $ = id => document.getElementById(id);
+
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key,value] of Object.entries(attributes)) {
+    if (key === 'class') node.className = value;
+    else if (key.startsWith('on') && typeof value === 'function') node.addEventListener(key.slice(2),value);
+    else if (typeof value === 'boolean') {
+      if (value) node.setAttribute(key,'');
+    } else if (value !== undefined && value !== null) node.setAttribute(key,String(value));
+  }
+  node.append(...children.filter(child => child !== null && child !== undefined));
+  return node;
+}
+const btn = (text,click,style = '') => el('button',{type:'button',class:style,onclick:click},text);
+const info = (text,style = 'note') => el('p',{class:style},text);
+const amountText = amount => el('bdi',{class:'number' + (amount < 0 ? ' bad' : ''),'data-csv-amount':amount / 100},money(amount));
+const numbers = value => el('bdi',{class:'number'},String(value));
+const sub = value => el('small',{class:'sub'},value);
+const box = (title, actions, ...body) => el('section',{class:'panel'},
+  el('div',{class:'panel-head'},el('h2',{},title),actions?.length ? el('div',{class:'actions no-print'},...actions) : null),...body);
+const metrics = data => el('dl',{class:'metrics'},...data.map(([label,value,caption]) => el('div',{class:'metric'},
+  el('dt',{},label),el('dd',{},amountText(value)),caption ? el('small',{},caption) : null)));
+const controls = (...children) => el('div',{class:'actions no-print'},...children);
+function listing(headers, rows, empty = 'لا توجد بيانات مسجّلة.', cards = true) {
+  if (!rows.length) return info(empty,'empty');
+  const table = el('table',{class:cards ? 'cards' : ''},
+    el('thead',{},el('tr',{},...headers.map(label => el('th',{scope:'col',class:label === 'الإجراءات' ? 'no-print' : ''},label)))),
+    el('tbody',{},...rows.map(row => el('tr',{},...row.map((value,index) => el('td',{
+      'data-label':headers[index],
+      class:headers[index] === 'الإجراءات' ? 'wide no-print' : headers[index] === 'البيان' ? 'wide' : ''
+    },value))))));
+  return el('div',{class:'table-wrap'},table);
+}
+/* ---------- الرسوم البيانية (SVG بدون مكتبات خارجية) ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attributes = {}, ...children) {
+  const node = document.createElementNS(SVGNS,tag);
+  for (const [key,value] of Object.entries(attributes)) if (value !== undefined && value !== null) node.setAttribute(key,String(value));
+  node.append(...children.filter(child => child !== null && child !== undefined));
+  return node;
+}
+const palette = ['#2e3236','#c8a261','#8a9199','#8a382c','#3d7ea6','#6b9c86','#b07a3a','#d9cbb0'];
+const compactNumeral = new Intl.NumberFormat('en-SA',{notation:'compact',maximumFractionDigits:1});
+const shortMoney = cents => compactNumeral.format(cents / 100);
+function monthLabel(ym, withYear = true) {
+  const [year,month] = ym.split('-').map(Number);
+  return new Intl.DateTimeFormat('ar-SA',{month:'short',calendar:'gregory',timeZone:'UTC',numberingSystem:'latn'})
+    .format(new Date(Date.UTC(year,month-1,1))) + (withYear ? ' ' + year : '');
+}
+function niceTicks(min, max, count = 4) {
+  if (min === max) { max = min + 100000; }
+  const raw = (max - min) / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1,2,2.5,5,10].map(f => f * power).find(s => s >= raw) || raw;
+  const start = Math.floor(min / step) * step;
+  const end = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = start; v <= end + step / 2; v += step) ticks.push(Math.round(v));
+  return ticks;
+}
+function legend(items) {
+  return el('div',{class:'legend'},...items.map(([label,color]) => el('span',{},el('i',{style:'background:' + color}),label)));
+}
+function chartFrame(categories, values, height = 250) {
+  const width = 640, left = 58, right = 12, top = 14, bottom = 34;
+  const all = values.flat();
+  const ticks = niceTicks(Math.min(0,...all),Math.max(0,...all));
+  const lo = ticks[0], hi = ticks.at(-1);
+  const y = v => top + (hi - v) / (hi - lo || 1) * (height - top - bottom);
+  const band = (width - left - right) / Math.max(categories.length,1);
+  const root = svg('svg',{class:'chart',viewBox:'0 0 ' + width + ' ' + height,role:'img'});
+  for (const t of ticks) {
+    root.append(svg('line',{class:'grid-line',x1:left,x2:width - right,y1:y(t),y2:y(t)}),
+      svg('text',{x:left - 6,y:y(t) + 4,'text-anchor':'end'},shortMoney(t)));
+  }
+  root.append(svg('line',{class:'axis',x1:left,x2:width - right,y1:y(0),y2:y(0)}));
+  const step = Math.ceil(categories.length / 12);
+  categories.forEach((label,i) => {
+    if (i % step === 0) root.append(svg('text',{x:left + band * (i + .5),y:height - 12,'text-anchor':'middle'},label));
+  });
+  return {root,y,band,left,width,height};
+}
+function barChart(categories, series, label) {
+  const frame = chartFrame(categories,series.map(s => s.values));
+  const {root,y,band,left} = frame;
+  root.setAttribute('aria-label',label);
+  const inner = band * .72, barW = inner / series.length;
+  categories.forEach((category,i) => {
+    series.forEach((s,j) => {
+      const v = s.values[i];
+      const x = left + band * i + (band - inner) / 2 + barW * j;
+      const top = Math.min(y(v),y(0)), h = Math.max(Math.abs(y(v) - y(0)),v ? 1 : 0);
+      root.append(svg('rect',{x:x + 1,y:top,width:Math.max(barW - 2,1),height:h,rx:3,fill:s.color},
+        svg('title',{},category + ' · ' + s.label + ': ' + money(v))));
+    });
+  });
+  return el('div',{},root,legend(series.map(s => [s.label,s.color])));
+}
+function lineChart(categories, values, label, color = palette[0]) {
+  const frame = chartFrame(categories,[values]);
+  const {root,y,band,left} = frame;
+  root.setAttribute('aria-label',label);
+  const pts = values.map((v,i) => [left + band * (i + .5),y(v)]);
+  if (pts.length) {
+    const path = pts.map(([x,yy],i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + yy.toFixed(1)).join(' ');
+    root.append(svg('path',{d:path + ' L' + pts.at(-1)[0].toFixed(1) + ' ' + y(0) + ' L' + pts[0][0].toFixed(1) + ' ' + y(0) + ' Z',fill:color,'fill-opacity':.12}),
+      svg('path',{d:path,fill:'none',stroke:color,'stroke-width':2.5,'stroke-linejoin':'round'}));
+    pts.forEach(([x,yy],i) => root.append(svg('circle',{cx:x,cy:yy,r:4,fill:'#fff',stroke:color,'stroke-width':2},
+      svg('title',{},categories[i] + ': ' + money(values[i])))));
+  }
+  return el('div',{},root,legend([[label,color]]));
+}
+function donutChart(items, label) {
+  const total = items.reduce((sum,[,v]) => sum + v,0);
+  const root = svg('svg',{class:'chart',viewBox:'0 0 200 200',role:'img','aria-label':label});
+  const r = 80, c = 2 * Math.PI * r;
+  let offset = 0;
+  items.forEach(([name,v],i) => {
+    const len = v / total * c;
+    root.append(svg('circle',{cx:100,cy:100,r,fill:'none',stroke:palette[i % palette.length],'stroke-width':34,
+      'stroke-dasharray':len + ' ' + (c - len),'stroke-dashoffset':-offset,transform:'rotate(-90 100 100)'},
+      svg('title',{},name + ': ' + money(v))));
+    offset += len;
+  });
+  root.append(svg('text',{x:100,y:96,'text-anchor':'middle',style:'font-size:12px'},'الإجمالي'),
+    svg('text',{x:100,y:116,'text-anchor':'middle',style:'font-size:15px;font-weight:700;fill:#1b302b'},shortMoney(total)));
+  const legendList = el('div',{class:'legend'},...items.map(([name,v],i) => el('span',{},
+    el('i',{style:'background:' + palette[i % palette.length]}),name + ' — ',el('bdi',{class:'number'},money(v)),
+    ' (' + Math.round(v / total * 100) + '%)')));
+  return el('div',{class:'donut-wrap'},root,legendList);
+}
+function hbarChart(items, color = palette[0]) {
+  const max = Math.max(...items.map(([,v]) => Math.abs(v)),1);
+  return el('div',{class:'hbars'},...items.map(([name,v]) => el('div',{class:'hbar'},
+    el('span',{},name),el('span',{class:'track'},el('span',{class:'fill',style:'width:' + (Math.abs(v) / max * 100).toFixed(1) + '%;background:' + color})),
+    amountText(v))));
+}
+function monthlySeries(state, from = '', to = '9999-12-31') {
+  const months = new Map();
+  let running = 0, first = '', last = '';
+  for (const entry of state.entries) {
+    const date = entry.event.date;
+    if (date > to) break;
+    running += entry.cash;
+    if (from && date < from) continue;
+    const ym = date.slice(0,7);
+    if (!months.has(ym)) months.set(ym,{revenue:0,cost:0,cashIn:0,cashOut:0});
+    const bucket = months.get(ym);
+    for (const line of entry.lines) {
+      const type = state.chart.get(line.account).type;
+      if (type === 'revenue') bucket.revenue += line.credit - line.debit;
+      else if (type === 'cogs' || type === 'expense') bucket.cost += line.debit - line.credit;
+    }
+    if (entry.flow !== 'opening') {
+      if (entry.cash > 0) bucket.cashIn += entry.cash; else bucket.cashOut -= entry.cash;
+    }
+    bucket.balance = running;
+    if (!first) first = ym;
+    last = ym;
+  }
+  if (!first) return [];
+  const out = [];
+  let [year,month] = first.split('-').map(Number), balance = 0;
+  for (;;) {
+    const ym = year + '-' + String(month).padStart(2,'0');
+    const bucket = months.get(ym) || {revenue:0,cost:0,cashIn:0,cashOut:0};
+    if (bucket.balance === undefined) bucket.balance = balance;
+    balance = bucket.balance;
+    out.push({ym,...bucket,result:bucket.revenue - bucket.cost});
+    if (ym === last) break;
+    month += 1;
+    if (month > 12) { month = 1; year += 1; }
+  }
+  return out.slice(-24).map((item,index) => ({...item,label:monthLabel(item.ym,index === 0 || item.ym.endsWith('-01')),fullLabel:monthLabel(item.ym)}));
+}
+function costBreakdown(state, from = '', to = '9999-12-31') {
+  const totals = statements(state,from,to);
+  return [...totals.balances].filter(([id]) => ['cogs','expense'].includes(state.chart.get(id).type))
+    .map(([id,item]) => [state.chart.get(id).name,item.debit - item.credit]).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+}
+
+/* ---------- بيانات توضيحية لتجربة البرنامج ---------- */
+function demoBook(today) {
+  const base = new Date(today + 'T00:00:00Z');
+  const d = (monthsBack, day) => {
+    const t = new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth() - monthsBack,1));
+    const lastDay = new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth() + 1,0)).getUTCDate();
+    t.setUTCDate(Math.min(day,lastDay));
+    const value = t.toISOString().slice(0,10);
+    return value > today ? today : value;
+  };
+  const events = [];
+  const add = event => events.push({id:'demo-' + (events.length + 1),no:events.length + 1,attachments:[],...event});
+  add({date:d(5,1),kind:'opening',name:'أرصدة افتتاحية — رأس المال المودع بالبنك',lines:[{account:'1000',debit:30000000,credit:0},{account:'3000',debit:0,credit:30000000}]});
+  add({date:d(5,5),kind:'purchase',party:'demo-s1',ref:'INV-1001',due:d(5,28),tax:540000,items:[{category:'stock',material:'demo-m1',qty:20000,unit:180000,label:''}]});
+  add({date:d(5,20),kind:'pay',link:'demo-2',amount:4140000,cash:'1000'});
+  add({date:d(4,2),kind:'asset',name:'ماكينة تلميع وتشطيب',amount:1500000,cash:'1000'});
+  add({date:d(4,8),kind:'stockIssue',material:'demo-m1',qty:8000,job:'demo-j1'});
+  add({date:d(4,12),kind:'expense',job:'demo-j1',group:'cutting',name:'قص وتشغيل CNC',amount:450000,cash:'1000'});
+  add({date:d(4,25),kind:'expense',debit:'6110',name:'رواتب إدارية',amount:1800000,cash:'1000'});
+  add({date:d(3,3),kind:'sale',party:'demo-c1',job:'demo-j1',ref:'S-001',due:d(3,30),tax:480000,items:[{label:'تصنيع وتركيب كاونتر مطبخ',qty:1000,unit:3200000}]});
+  add({date:d(3,3),kind:'jobClose',job:'demo-j1',name:'تسليم كاونتر فيلا الريان'});
+  add({date:d(3,15),kind:'collect',link:'demo-8',amount:2000000,cash:'1000'});
+  add({date:d(3,25),kind:'expense',debit:'6100',name:'كهرباء ومياه المصنع',amount:350000,cash:'1000'});
+  add({date:d(2,2),kind:'customerDeposit',party:'demo-c2',amount:1000000,cash:'1000'});
+  add({date:d(2,5),kind:'stockIssue',material:'demo-m1',qty:6000,job:'demo-j2'});
+  add({date:d(2,10),kind:'expense',job:'demo-j2',group:'finishing',name:'تشطيب وتلميع',amount:600000,cash:'1000'});
+  add({date:d(2,25),kind:'expense',debit:'6110',name:'رواتب إدارية',amount:1800000,cash:'1000'});
+  add({date:d(1,4),kind:'sale',party:'demo-c2',job:'demo-j2',ref:'S-002',due:d(1,28),tax:675000,items:[{label:'مشربية مضيئة ومغسلة',qty:1000,unit:4500000}]});
+  add({date:d(1,4),kind:'jobClose',job:'demo-j2',name:'تسليم مشربية البيت الحديث'});
+  add({date:d(1,5),kind:'applyDeposit',link:'demo-16',amount:1000000});
+  add({date:d(1,10),kind:'purchase',party:'demo-s2',ref:'CNC-77',due:d(0,10),tax:37500,items:[{category:'expense',account:'6100',qty:1000,unit:250000,label:'خدمات قص خارجية'}]});
+  add({date:d(1,20),kind:'collect',link:'demo-16',amount:3000000,cash:'1000'});
+  add({date:d(1,25),kind:'expense',debit:'6120',name:'صيانة ماكينة القص',amount:500000,cash:'1000'});
+  add({date:d(0,1),kind:'expense',debit:'6110',name:'رواتب إدارية',amount:1800000,cash:'1000'});
+  return {
+    version:3,key:'demo',revision:0,nextNo:events.length + 1,profile:{name:'CREVO (بيانات توضيحية)'},accounts:[],
+    parties:[
+      {id:'demo-c1',name:'شركة الريان للمقاولات',role:'customer',contact:'—',taxId:''},
+      {id:'demo-c2',name:'مؤسسة البيت الحديث',role:'customer',contact:'—',taxId:''},
+      {id:'demo-s1',name:'مورد ألواح الكوريان',role:'supplier',contact:'—',taxId:''},
+      {id:'demo-s2',name:'ورشة القص CNC',role:'supplier',contact:'—',taxId:''}
+    ],
+    materials:[{id:'demo-m1',name:'لوح كوريان أبيض 12 مم',code:'CR-12W',unit:'لوح',group:'sheet',reorder:8000}],
+    jobs:[
+      {id:'demo-j1',name:'كاونتر مطبخ فيلا الريان',code:'J-001',party:'demo-c1',product:'كاونتر',due:d(3,3),spec:'3.2 م × 0.65 م',quote:3200000},
+      {id:'demo-j2',name:'مشربية مضيئة ومغسلة',code:'J-002',party:'demo-c2',product:'مشربية مضيئة',due:d(1,4),spec:'حسب المخطط',quote:4500000}
+    ],
+    audit:[],events
+  };
+}
+
+function choice(values) {
+  return values.map(value => Array.isArray(value) ? value : [value,value]);
+}
+function field(label,name,value = '',options = {}) {
+  const {type = 'text',required = false,entry = true,values,placeholder,maxlength = 180} = options;
+  const attrs = {name,required,'data-field':entry ? name : null};
+  let input;
+  if (values) input = el('select',attrs,...choice(values).map(([key,text]) => el('option',{value:key},text)));
+  else if (type === 'checkbox') input = el('input',{...attrs,type});
+  else input = el('input',{...attrs,type:type === 'decimal' || type === 'quantity' ? 'text' : type,
+    maxlength,placeholder,inputmode:type === 'decimal' || type === 'quantity' ? 'decimal' : null,
+    dir:['decimal','quantity','date'].includes(type) ? 'ltr' : null});
+  if (type === 'checkbox') input.checked = Boolean(value);
+  else if (!values || value !== '') input.value = value ?? '';
+  return el('label',{},el('span',{},label),input);
+}
+const val = (root,name) => root.querySelector('[data-field="' + name + '"]');
+function valuesOf(root) {
+  return Object.fromEntries([...root.querySelectorAll('[data-field]')].map(node =>
+    [node.dataset.field,node.type === 'checkbox' ? node.checked : node.value.trim()]));
+}
+function numeralField(label,name,amount,variant = 'decimal',required = false) {
+  const value = amount === undefined ? '' : (amount / (variant === 'quantity' ? 1000 : 100)).toString();
+  return field(label,name,value,{type:variant,required});
+}
+function tabs(values,selected,onSelect) {
+  return el('div',{class:'tabs no-print'},...Object.entries(values).map(([id,label]) =>
+    el('button',{type:'button','aria-pressed':selected === id ? 'true' : 'false',onclick:() => onSelect(id)},label)));
+}
+function blobDownload(name,body,type) {
+  const url = URL.createObjectURL(new Blob([body],{type}));
+  const link = el('a',{href:url,download:name});
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),15000);
+}
+function csvExport(title, headers, rows) {
+  const escaped = value => {
+    let text = String(value ?? '');
+    if (typeof value === 'string' && /^[=\-+@\t\r]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g,'""') + '"';
+  };
+  blobDownload(title + '.csv','\uFEFF' + [headers,...rows].map(row => row.map(escaped).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function fileData(file) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('تعذّرت قراءة المستند.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function alertsOverview(state,today) {
+  const followingWeek = new Date(today + 'T00:00:00Z');
+  followingWeek.setUTCDate(followingWeek.getUTCDate()+7);
+  const limitDate = followingWeek.toISOString().slice(0,10);
+  const invoices = [...state.invoices.values()].filter(item => item.balance > 0 && item.event.date <= today &&
+    item.event.due && item.event.due <= limitDate).sort((a,b) => a.event.due.localeCompare(b.event.due));
+  const jobs = state.book.jobs.filter(job => job.due && job.due <= limitDate && !state.costs.get(job.id).closed)
+    .sort((a,b) => a.due.localeCompare(b.due));
+  const stock = state.book.materials.filter(item => item.reorder > 0 && state.stock.get(item.id).qty <= item.reorder);
+  const missing = state.entries.filter(entry => entry.lines.length && !entry.event.attachments?.length);
+  return {invoices,jobs,stock,missing,count:invoices.length+jobs.length+stock.length+missing.length};
+}
+
+function startFactory() {
+  const seed = JSON.parse($('book-data').textContent);
+  let book = seed;
+  let state;
+  let lastStatus;
+  let view = 'dashboard';
+  let reportKind = 'trial';
+  let reportFrom = '';
+  let reportTo = '';
+  let reportAccount = '1000';
+  let ledgerFilter = '';
+  let ledgerDateFrom = '';
+  let ledgerDateTo = '';
+  const localKey = () => 'corian-accounting:' + book.key;
+  try {
+    const stored = JSON.parse(localStorage.getItem(localKey()));
+    if (stored && stored.key === seed.key && stored.revision >= seed.revision) {
+      derive(stored);
+      book = stored;
+    }
+  } catch {}
+  state = derive(book);
+  const dialog = $('dialog');
+  const content = $('content');
+
+  function notify(message,isError = false) {
+    const output = $('status');
+    output.textContent = message;
+    output.classList.toggle('error',isError);
+    output.hidden = false;
+    clearTimeout(lastStatus);
+    lastStatus = setTimeout(() => { output.hidden = true; },6500);
+  }
+
+  function saveNow() {
+    try {
+      const current = JSON.parse(localStorage.getItem(localKey()));
+      if (current && current.revision >= book.revision) return false;
+      localStorage.setItem(localKey(),JSON.stringify(book));
+      return true;
+    } catch { return false; }
+  }
+
+  function commit(candidate,message,audit) {
+    candidate.revision = book.revision + 1;
+    if (audit) candidate.audit = [...book.audit,{time:new Date().toISOString(),...audit}];
+    const next = derive(candidate);
+    book = candidate;
+    state = next;
+    const saved = saveNow();
+    if (dialog.open) dialog.close();
+    render();
+    notify(saved ? message : message + ' استخدم «حفظ نسخة HTML» لحفظ التعديلات في ملف.',!saved);
+  }
+
+  function open(title,node) {
+    $('dialog-title').textContent = title;
+    $('dialog-content').replaceChildren(node);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function errorArea() {
+    return el('p',{class:'error-text',role:'alert',hidden:true});
+  }
+
+  function editor(title, body, onSave, submitText = 'حفظ') {
+    const error = errorArea();
+    const save = el('button',{type:'submit',class:'primary'},submitText);
+    const form = el('form',{},body,error,controls(save,btn('إلغاء',() => dialog.close())));
+    form.addEventListener('submit',async event => {
+      event.preventDefault();
+      error.hidden = true;
+      save.disabled = true;
+      try { await onSave(form); }
+      catch (problem) {
+        error.textContent = problem.message;
+        error.hidden = false;
+      } finally { save.disabled = false; }
+    });
+    open(title,form);
+    return form;
+  }
+
+  const customAccounts = () => [...state.chart.values()].filter(account => account.role !== 'control')
+    .map(account => [account.id,account.id + ' · ' + account.name]);
+  const cashOptions = () => [...state.chart.values()].filter(account => account.role === 'cash').map(({id,name}) => [id,name]);
+  const partyOptions = role => book.parties.filter(party => [role,'both'].includes(party.role)).map(({id,name}) => [id,name]);
+  const orderOptions = () => book.jobs.map(job => [job.id,job.code + ' · ' + job.name]);
+  const materialOptions = () => book.materials.map(item => [item.id,item.code + ' · ' + item.name + ' (' + item.unit + ')']);
+  const accountName = id => state.chart.get(id)?.name || id;
+  const partyName = id => state.parties.get(id)?.name || '';
+  const orderName = id => state.jobs.get(id)?.name || '';
+  const eventLabel = event => event.name || [partyName(event.party),orderName(event.job)].filter(Boolean).join(' · ') || kindNames[event.kind];
+  const eventNo = event => 'قيد ' + event.no;
+  const refLabel = event => event.ref || (event.kind === 'sale' ? 'مب-' + event.no : event.kind === 'purchase' ? 'مش-' + event.no : String(event.no));
+  const downloadName = text => text.replace(/[\\/:*?"<>|]/g,'-');
+  const noSelection = [['','اختر']];
+  const optional = (list,label = 'بدون') => [['',label],...list];
+  const tag = text => el('span',{class:'tag'},text);
+
+  function recordAmount(entry) {
+    const {event} = entry;
+    if (state.invoices.has(event.id)) return state.invoices.get(event.id).total;
+    return event.amount ?? entry.debit;
+  }
+
+  function attachmentFiles(container,existing) {
+    const area = el('div',{class:'fields'});
+    const list = el('div',{class:'attachment-list'});
+    const previewArea = el('div',{class:'attachment-preview',hidden:true});
+    const input = el('input',{type:'file',multiple:true});
+    const saved = [...existing];
+    const render = () => list.replaceChildren(...(saved.length ? saved.map(file =>
+      el('div',{class:'actions attachment-row'},el('span',{},file.name),controls(...attachmentActions(file,previewArea),btn('إزالة',() => {
+        saved.splice(saved.indexOf(file),1);
+        previewArea.hidden = true;
+        previewArea.replaceChildren();
+        render();
+      },'small danger')))) : [info('لا توجد مرفقات لهذه الحركة.')]));
+    render();
+    area.append(list,previewArea,el('label',{},el('span',{},'اختيار مستند من الجهاز'),input));
+    container.append(area);
+    return async () => {
+      const files = [...input.files];
+      for (const file of files) {
+        need(file.size <= 3_000_000,'حجم المرفق يتجاوز ٣ ميغابايت.');
+      }
+      const fallback = {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
+      const content = await Promise.all(files.map(async file => ({
+        id:newId(), name:file.name, type:file.type || fallback[file.name.split('.').at(-1).toLowerCase()] || 'application/octet-stream',
+        data:await fileData(file)
+      })));
+      return [...saved,...content];
+    };
+  }
+
+  function attachmentActions(file,previewArea) {
+    const mime = /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(file.type) ? file.type : 'application/octet-stream';
+    const bytes = () => Uint8Array.from(atob(file.data),char => char.charCodeAt(0));
+    const download = () => {
+      blobDownload(file.name,bytes(),mime);
+    };
+    const previewable = mime !== 'application/octet-stream';
+    const preview = () => {
+      const url = URL.createObjectURL(new Blob([bytes()],{type:mime}));
+      const viewer = mime === 'application/pdf' ? el('iframe',{src:url,title:file.name}) : el('img',{src:url,alt:file.name});
+      previewArea.replaceChildren(el('h3',{},file.name),controls(
+        el('a',{href:url,target:'_blank',rel:'noopener',class:'button small'},'فتح المستند'),
+        btn('إغلاق المعاينة',() => {
+          previewArea.hidden = true;
+          previewArea.replaceChildren();
+          URL.revokeObjectURL(url);
+        },'small')),viewer);
+      previewArea.hidden = false;
+      dialog.addEventListener('close',() => URL.revokeObjectURL(url),{once:true});
+    };
+    return [previewable ? btn('معاينة',preview,'small') : null,btn('تنزيل',download,'small')];
+  }
+
+  function openAttachments(event) {
+    const body = el('div',{class:'fields'});
+    const read = attachmentFiles(body,event.attachments || []);
+    editor('مرفقات ' + eventNo(event) + ' · ' + eventLabel(event),body,async () => {
+      const attachments = await read();
+      const updated = book.events.map(item => item.id === event.id ? {...item,attachments} : item);
+      commit({...book,events:updated},'تم حفظ مرفقات الحركة.',{
+        no:event.no,kind:event.kind,action:'تعديل المرفقات',
+        before:(event.attachments || []).map(file => file.name).join('، '),
+        after:attachments.map(file => file.name).join('، ')
+      });
+    },'حفظ المرفقات');
+  }
+
+  function attachmentButton(event) {
+    const count = event.attachments?.length || 0;
+    return btn(count ? 'المرفقات (' + count + ')' : 'إرفاق مستند',() => openAttachments(event),'small attachment-button');
+  }
+
+  function formMaster(key, current, defaults = {}) {
+    const record = current || defaults;
+    const categories = {parties:'طرف',materials:'مادة',jobs:'أمر تصنيع',accounts:'حساب'};
+    const formName = categories[key];
+    const grid = el('div',{class:'field-grid'},field('الاسم','name',record.name,{required:true}));
+    if (key === 'parties') {
+      grid.append(field('النوع','role',record.role,{values:[['customer','عميل'],['supplier','مورد'],['both','عميل ومورد']]}),
+        field('الهاتف أو وسيلة التواصل','contact',record.contact),
+        field('الرقم الضريبي','taxId',record.taxId));
+    }
+    if (key === 'materials') {
+      grid.append(field('رمز المادة','code',record.code,{required:true}),
+        field('وحدة القياس','unit',record.unit,{required:true,placeholder:'لوح، متر، كيلوغرام'}),
+        field('المجموعة','group',record.group,{values:[['sheet','ألواح كوريان'],['consumable','لاصق ومستهلكات'],['accessory','ملحقات وتركيب'],['other','مواد أخرى']]}),
+        numeralField('حد إعادة الطلب','reorder',record.reorder,'quantity'));
+    }
+    if (key === 'jobs') {
+      grid.append(field('رقم الأمر','code',record.code,{required:true}),
+        field('العميل','party',record.party,{values:[...noSelection,...partyOptions('customer')],required:true}),
+        field('المنتج','product',record.product,{values:productTypes}),
+        field('موعد التسليم','due',record.due,{type:'date'}),
+        field('المقاسات أو المواصفات','spec',record.spec),
+        numeralField('قيمة العرض قبل الضريبة','quote',record.quote));
+    }
+    if (key === 'accounts') {
+      grid.append(field('رمز الحساب','code',record.id,{required:true}),
+        field('نوع الحساب','type',record.type,{values:Object.entries(accountGroups)}),
+        field('حساب نقدي أو بنكي','liquid',record.role === 'cash',{type:'checkbox'}));
+      if (current) val(grid,'code').readOnly = true;
+    }
+    editor((current ? 'تعديل ' : 'إضافة ') + formName,grid,() => {
+      const data = valuesOf(grid);
+      need(data.name,'أدخل الاسم.');
+      let item = {id:record.id || newId(),...data};
+      if (key === 'materials') {
+        item.reorder = readDecimal(data.reorder,3);
+        need(item.code && item.unit && numberOK(item.reorder,true),'تحقق من رمز المادة ووحدتها وحد إعادة الطلب.');
+        const stock = state.stock.get(item.id);
+        need(!current || item.unit === current.unit || !stock?.qty,'توجد كمية قائمة بهذه الوحدة. أضف مادة برمز جديد للوحدة المختلفة.');
+      }
+      if (key === 'jobs') {
+        item.quote = readDecimal(data.quote,2);
+        need(item.code && state.parties.has(item.party) && numberOK(item.quote,true),'تحقق من رقم الأمر والعميل وقيمة العرض.');
+      }
+      if (key === 'accounts') {
+        need(/^[0-9]{4,8}$/.test(data.code),'رمز الحساب من ٤ إلى ٨ أرقام.');
+        need(!state.chart.has(data.code) || record.id === data.code,'رمز الحساب مستخدم.');
+        need(!data.liquid || data.type === 'asset','الحساب النقدي من الأصول.');
+        item = {id:data.code,name:data.name,type:data.type,role:data.liquid ? 'cash' : ''};
+        if (current && state.entries.some(entry => entry.lines.some(line => line.account === current.id))) {
+          need(item.type === current.type && item.role === current.role,'نوع الحساب مرتبط بحركات دفتر اليومية.');
+        }
+      }
+      if (item.code) need(!book[key].some(other => other.id !== item.id && other.code.toLowerCase() === item.code.toLowerCase()),'الرمز مسجّل بالفعل.');
+      const records = current ? book[key].map(existing => existing.id === current.id ? item : existing) : [...book[key],item];
+      commit({...book,[key]:records},'تم حفظ البيانات.');
+    });
+  }
+
+  function picker() {
+    const options = [
+      ['المبيعات',['sale','collect','customerDeposit','applyDeposit']],
+      ['المشتريات',['purchase','pay']],
+      ['النقدية',['advance','recoverable','recoverRefund','settleAdvance','expense','transfer','financeIn','financeOut']],
+      ['المخزون والتصنيع',['stockIssue','stockGain','stockLoss','jobClose']],
+      ['الأصول',['asset','depreciation','disposal']],
+      ['اليومية والأرصدة الافتتاحية',['journal','opening','openAR','openAP']]
+    ];
+    const menu = el('div',{class:'fields'},...options.map(([title,kinds]) =>
+      el('section',{class:'panel'},el('h3',{},title),controls(...kinds.map(kind => btn(kindNames[kind],() => editEvent(kind),'small'))))));
+    open('إضافة حركة',menu);
+  }
+
+  const rowForm = group => {
+    const grid = el('div',{class:'field-grid'});
+    const remove = btn('حذف السطر',() => group.remove(),'small danger');
+    group.append(grid,controls(remove));
+    return grid;
+  };
+
+  function invoiceItems(container, kind, items) {
+    const lines = el('div',{class:'fields'});
+    const isSale = kind === 'sale';
+    const subtotal = el('p',{class:'note'});
+    const recalc = () => {
+      const value = [...lines.children].reduce((total,line) => {
+        const data = valuesOf(line);
+        const price = readDecimal(data.unit,2);
+        const qty = readDecimal(data.qty,3);
+        return total + (numberOK(price) && numberOK(qty) ? Math.round(price * qty / 1000) : 0);
+      },0);
+      subtotal.textContent = 'إجمالي البنود قبل الضريبة ' + money(value) + ' ريال';
+    };
+    const add = item => {
+      const line = el('div',{class:'line-row'});
+      const grid = rowForm(line);
+      grid.append(field('وصف البند','label',item.label),
+        numeralField('الكمية','qty',item.qty ?? 1000,'quantity',true),
+        numeralField('سعر الوحدة','unit',item.unit,'decimal',true));
+      if (!isSale) {
+        const variable = el('div',{class:'field-grid'});
+        grid.append(field('معالجة البند','category',item.category || 'stock',{
+          values:[['stock','مواد للمخزون'],['job','تكلفة مباشرة لأمر'],['expense','مصروف عام'],['asset','شراء أصل']]
+        }));
+        line.append(variable);
+        const category = val(grid,'category');
+        const redraw = (initial) => {
+          variable.replaceChildren();
+          if (category.value === 'stock') variable.append(field('المادة','material',initial.material,{values:[...noSelection,...materialOptions()],required:true}));
+          if (category.value === 'job') variable.append(
+            field('أمر التصنيع','job',initial.job,{values:[...noSelection,...orderOptions()],required:true}),
+            field('بند التكلفة','group',initial.group,{values:Object.entries(groups)}));
+          if (category.value === 'expense') variable.append(field('حساب المصروف','account',initial.account,{values:standardExpenses}));
+        };
+        category.addEventListener('change',() => redraw({}));
+        redraw(item);
+      }
+      line.querySelector('button').addEventListener('click',recalc);
+      line.addEventListener('input',recalc);
+      lines.append(line);
+      recalc();
+    };
+    for (const item of items.length ? items : [{}]) add(item);
+    container.append(el('section',{class:'panel'},el('div',{class:'panel-head'},el('h3',{},'بنود الفاتورة'),
+      btn('إضافة بند',() => add({}),'small')),lines,subtotal));
+    return () => [...lines.children].map(line => {
+      const data = valuesOf(line);
+      return {...data,qty:readDecimal(data.qty,3),unit:readDecimal(data.unit,2)};
+    });
+  }
+
+  function journalLines(container,values) {
+    const rows = el('div',{class:'fields'});
+    const add = item => {
+      const line = el('div',{class:'line-row'});
+      const grid = rowForm(line);
+      grid.append(field('الحساب','account',item.account,{values:[...noSelection,...customAccounts()],required:true}),
+        numeralField('مدين','debit',item.debit),numeralField('دائن','credit',item.credit));
+      rows.append(line);
+    };
+    for (const row of values.length ? values : [{},{}]) add(row);
+    container.append(el('section',{class:'panel'},el('div',{class:'panel-head'},el('h3',{},'أطراف القيد'),
+      btn('إضافة طرف',() => add({}),'small')),rows));
+    return () => [...rows.children].map(row => {
+      const data = valuesOf(row);
+      return {...data,debit:readDecimal(data.debit,2),credit:readDecimal(data.credit,2)};
+    });
+  }
+
+  function editEvent(kind, previous = null, defaults = {}) {
+    const old = previous || {};
+    const data = {...defaults,...old};
+    const grid = el('div',{class:'field-grid'},field('التاريخ','date',data.date || systemToday(),{type:'date',required:true}));
+    const formBody = el('div',{class:'fields'},grid);
+    const type = name => el('span',{class:'tag'},name);
+    const cash = (label = 'الحساب البنكي أو الخزينة') => grid.append(field(label,'cash',data.cash || '1000',{values:cashOptions()}));
+    const amount = (label = 'المبلغ',required = true) => grid.append(numeralField(label,'amount',data.amount,'decimal',required));
+    const name = (label = 'البيان',required = false) => grid.append(field(label,'name',data.name,{required}));
+    const party = role => grid.append(field(role === 'customer' ? 'العميل' : 'المورد','party',data.party,{
+      values:[...noSelection,...partyOptions(role)],required:true
+    }));
+    const job = (required = true) => grid.append(field('أمر التصنيع','job',data.job,{
+      values:[...(required ? noSelection : [['','مصروف عام']]),...orderOptions()],required
+    }));
+    const direct = () => {
+      job(false);
+      const group = field('بند تكلفة الأمر','group',data.group,{values:Object.entries(groups)});
+      const expense = field('حساب المصروف العام','debit',data.debit,{values:standardExpenses});
+      grid.append(group,expense);
+      const jobField = val(grid,'job');
+      const toggle = () => { group.hidden = !jobField.value; expense.hidden = Boolean(jobField.value); };
+      jobField.addEventListener('change',toggle);
+      toggle();
+    };
+    const source = (label,list) => grid.append(field(label,'link',data.link,{values:[...noSelection,...list],required:true}));
+    let readLines;
+    switch (kind) {
+      case 'sale':
+      case 'purchase':
+        party(kind === 'sale' ? 'customer' : 'supplier');
+        if (kind === 'sale') {
+          const choices = field('أمر التصنيع','job',data.job,{values:optional(orderOptions(),'بدون أمر تصنيع')});
+          grid.append(choices);
+        }
+        grid.append(field('تاريخ الاستحقاق','due',data.due,{type:'date'}),numeralField('ضريبة الفاتورة','tax',data.tax));
+        name('بيان الفاتورة');
+        readLines = invoiceItems(formBody,kind,data.items || []);
+        break;
+      case 'openAR':
+      case 'openAP':
+        party(kind === 'openAR' ? 'customer' : 'supplier');
+        name('بيان الرصيد');
+        amount();
+        grid.append(field('الاستحقاق','due',data.due,{type:'date'}));
+        break;
+      case 'collect':
+      case 'pay':
+      case 'applyDeposit': {
+        const invoices = [...state.invoices.values()].filter(invoice =>
+          invoice.customer === (kind !== 'pay') && (invoice.balance > 0 || data.link === invoice.event.id));
+        source('الفاتورة',invoices.map(invoice => [
+          invoice.event.id,refLabel(invoice.event) + ' · ' + partyName(invoice.event.party) + ' · متبقٍ ' +
+            money(invoice.balance + (data.link === invoice.event.id ? old.amount || 0 : 0))
+        ]));
+        if (kind !== 'applyDeposit') cash();
+        amount();
+        name();
+        break;
+      }
+      case 'customerDeposit':
+        party('customer'); cash(); amount(); name(); break;
+      case 'advance':
+      case 'recoverable':
+        name(kind === 'advance' ? 'اسم المستلم وبيان العهدة' : 'بيان المبلغ القابل للاسترداد',true);
+        cash('جهة الصرف'); amount(); break;
+      case 'recoverRefund':
+      case 'settleAdvance': {
+        source('الدفعة الأصلية',[...state.recoveries.values()].filter(item => item.balance || data.link === item.event.id)
+          .map(item => [item.event.id,eventLabel(item.event) + ' · متبقٍ ' +
+            money(item.balance + (data.link === item.event.id ? old.amount || 0 : 0))]));
+        if (kind === 'recoverRefund') cash('جهة القبض');
+        else direct();
+        amount(); name('بيان التسوية',kind === 'settleAdvance'); break;
+      }
+      case 'expense':
+        name('بيان المصروف أو التكلفة',true); cash('جهة الصرف'); amount(); direct(); break;
+      case 'transfer':
+        cash('الحساب المحوّل منه');
+        grid.append(field('الحساب المحوّل إليه','target',data.target || '1010',{values:cashOptions()}));
+        amount(); name(); break;
+      case 'financeIn':
+      case 'financeOut':
+        name('اسم المموّل أو الشريك والبيان',true); cash(); amount();
+        grid.append(field('حساب التمويل','debit',data.debit,{values:[['2200','تمويل مستحق'],['3000','رأس المال']]}));
+        break;
+      case 'asset':
+        name('اسم الأصل',true); cash('جهة الصرف'); amount('تكلفة الأصل'); break;
+      case 'depreciation':
+      case 'disposal':
+        source('الأصل',[...state.assetRegister.values()].filter(asset => !asset.disposal || asset.id === data.link)
+          .map(asset => [asset.id,asset.name + ' · صافي القيمة ' + money(asset.value-asset.depreciation)]));
+        if (kind === 'disposal') cash('جهة القبض');
+        amount(kind === 'disposal' ? 'قيمة البيع' : 'إهلاك الفترة',kind !== 'disposal');
+        name(); break;
+      case 'stockIssue':
+      case 'stockGain':
+      case 'stockLoss':
+        grid.append(field('المادة','material',data.material,{values:[...noSelection,...materialOptions()],required:true}),
+          numeralField('الكمية','qty',data.qty,'quantity',true));
+        if (kind === 'stockIssue') job();
+        if (kind === 'stockGain') {
+          amount('إجمالي تكلفة الكمية',false);
+          grid.append(field('كمية افتتاحية','opening',data.opening ?? true,{type:'checkbox'}));
+        }
+        name();
+        break;
+      case 'jobClose':
+        job(); name('بيان التسليم'); break;
+      case 'opening':
+      case 'journal':
+        name('بيان القيد',true);
+        if (kind === 'journal') grid.append(field('تصنيف التدفق النقدي','flow',data.flow || 'operating',{values:Object.entries(flows)}));
+        readLines = journalLines(formBody,data.lines || []);
+        break;
+    }
+    grid.append(field('رقم المستند أو المرجع','ref',data.ref));
+    const getFiles = attachmentFiles(formBody,data.attachments || []);
+    editor((previous ? 'تعديل ' : '') + kindNames[kind],el('div',{class:'fields'},type(kindNames[kind]),formBody),async () => {
+      const values = valuesOf(grid);
+      const entry = {...values,id:old.id || newId(),no:old.no || book.nextNo,kind};
+      if ('amount' in entry) entry.amount = readDecimal(entry.amount,2);
+      if ('tax' in entry) entry.tax = readDecimal(entry.tax,2);
+      if ('qty' in entry) entry.qty = readDecimal(entry.qty,3);
+      if (readLines) entry[['purchase','sale'].includes(kind) ? 'items' : 'lines'] = readLines();
+      entry.attachments = await getFiles();
+      const updated = previous ? book.events.map(item => item.id === old.id ? entry : item) : [...book.events,entry];
+      commit({...book,events:updated,nextNo:previous ? book.nextNo : book.nextNo+1},'تم ترحيل الحركة.',{
+        no:entry.no,kind,action:previous ? 'تعديل' : 'إضافة',before:previous ? fingerprint(previous) : '',after:fingerprint(entry)
+      });
+    },'ترحيل الحركة');
+  }
+
+  function fingerprint(entry) {
+    return [entry.date,entry.name,entry.ref,entry.amount === undefined ? '' : money(entry.amount)].filter(Boolean).join(' · ');
+  }
+
+  function withPrint(title,node) {
+    const oldTitle = document.title;
+    document.title = downloadName(title);
+    $('print-sheet').replaceChildren(el('h1',{},title),info(book.profile.name + ' · المبالغ بالريال السعودي'),node);
+    document.body.classList.add('print-document');
+    const cleanup = () => {
+      document.body.classList.remove('print-document');
+      $('print-sheet').replaceChildren();
+      document.title = oldTitle;
+    };
+    window.addEventListener('afterprint',cleanup,{once:true});
+    window.print();
+  }
+
+  function journalDetail(entry, print = false) {
+    const {event,lines} = entry;
+    const invoice = state.invoices.get(event.id);
+    const title = kindNames[event.kind] + ' · ' + refLabel(event);
+    const identity = [['التاريخ',numbers(event.date)],['البيان',eventLabel(event)],['رقم القيد',numbers(event.no)]];
+    if (event.party) identity.push(['الطرف',partyName(event.party)]);
+    if (event.job) identity.push(['أمر التصنيع',orderName(event.job)]);
+    if (event.due) identity.push(['تاريخ الاستحقاق',numbers(event.due)]);
+    if (event.material) {
+      const material = state.materials.get(event.material);
+      identity.push(['المادة',material.name],['الكمية',units(event.qty) + ' ' + material.unit]);
+    }
+    if (event.ref) identity.push(['المرجع',event.ref]);
+    if (event.link) {
+      const parent = book.events.find(item => item.id === event.link);
+      if (parent) identity.push(['الحركة الأصلية',eventLabel(parent) + ' · ' + eventNo(parent)]);
+    }
+    const body = el('div',{class:'fields'},listing(['البند','القيمة'],identity));
+    if (invoice && event.items) {
+      const items = event.items.map(item => [
+        item.label || state.materials.get(item.material)?.name || '',
+        numbers(units(item.qty)),amountText(item.unit),amountText(scale(item.unit,item.qty,1000))
+      ]);
+      body.append(box('بنود الفاتورة',[],listing(['البيان','الكمية','سعر الوحدة','الإجمالي'],items),
+        listing(['البند','المبلغ'],[
+          ['الإجمالي قبل الضريبة',amountText(invoice.base)],
+          ...(invoice.tax ? [['الضريبة',amountText(invoice.tax)]] : []),
+          ['إجمالي الفاتورة',amountText(invoice.total)],['المبلغ المتبقي',amountText(invoice.balance)]
+        ])));
+    }
+    body.append(box('أطراف القيد',[],listing(['الحساب','مدين','دائن'],lines.length ?
+      [...lines.map(line => [accountName(line.account),line.debit ? amountText(line.debit) : '—',line.credit ? amountText(line.credit) : '—']),
+        ['الإجمالي',amountText(entry.debit),amountText(entry.credit)]] : [],
+      'حركة تشغيلية مسجّلة دون قيمة مالية.')));
+    if (!print) {
+      body.append(controls(btn('تعديل',() => editEvent(event.kind,event)),attachmentButton(event),btn('طباعة المستند',() => withPrint(title,journalDetail(entry,true))),
+        btn('حذف',() => confirmation('حذف الحركة', 'سيُحذف ' + eventNo(event) + ' من التقارير ويُحفظ أثر الحذف في سجل التعديلات.',() => {
+          commit({...book,events:book.events.filter(item => item.id !== event.id)},'حُذفت الحركة.',{
+            no:event.no,kind:event.kind,action:'حذف',before:fingerprint(event),after:''
+          });
+        }),'danger')));
+    }
+    return body;
+  }
+
+  function confirmation(title,text,handler) {
+    const error = errorArea();
+    open(title,el('div',{class:'fields'},info(text,'notice'),error,controls(
+      btn('تأكيد',() => {
+        try { handler(); }
+        catch (problem) { error.textContent = problem.message; error.hidden = false; }
+      },'danger'),btn('إلغاء',() => dialog.close()))));
+  }
+
+  function viewEntry(entry) {
+    open(kindNames[entry.event.kind] + ' · ' + refLabel(entry.event),journalDetail(entry));
+  }
+
+  function journalTable(entries, empty = 'لا توجد حركات مسجّلة.') {
+    return listing(['التاريخ','البيان','المصدر','المبلغ','الإجراءات'],[...entries].reverse().map(entry => {
+      const event = entry.event;
+      return [
+        numbers(event.date),
+        el('span',{},eventLabel(event),sub(event.ref ? 'مرجع ' + event.ref : eventNo(event))),
+        kindNames[event.kind],amountText(recordAmount(entry)),
+        controls(btn('عرض القيد',() => viewEntry(entry),'small'),attachmentButton(event))
+      ];
+    }),empty);
+  }
+
+  function showDashboard() {
+    const totals = statements(state);
+    const receivable = totals.balances.get('1100').closing;
+    const payable = -totals.balances.get('2100').closing;
+    const advances = totals.balances.get('1150').closing + totals.balances.get('1160').closing;
+    const factoryOut = state.entries.filter(entry => entry.cash < 0).reduce((sum,entry) => sum-entry.cash,0);
+    content.append(metrics([
+      ['إجمالي المدفوعات الفعلية',factoryOut],
+      ['المبالغ قيد الاسترداد والتسوية',advances],
+      [totals.hasOpeningCash ? 'النقد وما في حكمه' : 'صافي حركة النقد المسجّلة',totals.cashFlow.closing],
+      ...(receivable ? [['ذمم العملاء',receivable]] : []),
+      ...(payable ? [['ذمم الموردين',payable]] : []),
+      ...(totals.income.revenue || totals.income.cogs || totals.income.expense ? [['نتيجة النشاط',totals.income.result]] : [])
+    ]));
+    if (!state.entries.length) {
+      content.prepend(el('section',{class:'panel welcome'},el('h2',{},'مرحبًا بك في نظام حسابات المصنع'),
+        el('p',{},'ابدأ بتسجيل الأرصدة الافتتاحية للبنك والخزينة، ثم أضف العملاء والموردين والمواد وأوامر التصنيع. أو جرّب البرنامج أولًا ببيانات توضيحية لترى التقارير والرسوم البيانية.'),
+        controls(btn('تسجيل رصيد افتتاحي',() => editEvent('opening'),'primary'),btn('إضافة حركة',picker),btn('تجربة ببيانات توضيحية',loadDemo))));
+    }
+    if (!totals.hasOpeningCash && state.entries.length) {
+      content.append(el('p',{class:'notice'},'لبدء متابعة الرصيد الفعلي للبنك والخزينة، سجّل الأرصدة الافتتاحية حسب الكشوف.'));
+    }
+    const monthly = monthlySeries(state).slice(-6);
+    if (monthly.length) {
+      const cats = monthly.map(m => m.label);
+      const hasResult = monthly.some(m => m.revenue || m.cost);
+      content.append(el('div',{class:'chart-grid'},
+        hasResult ? box('الإيرادات مقابل التكاليف (آخر ٦ أشهر)',[btn('كل الرسوم',() => go('charts'),'small')],
+          barChart(cats,[{label:'الإيرادات',color:palette[0],values:monthly.map(m => m.revenue)},
+            {label:'التكاليف والمصروفات',color:palette[1],values:monthly.map(m => m.cost)}],'الإيرادات مقابل التكاليف')) : null,
+        box('رصيد النقد في نهاية كل شهر',[btn('كل الرسوم',() => go('charts'),'small')],lineChart(cats,monthly.map(m => m.balance),'رصيد النقد'))));
+    }
+    const today = systemToday();
+    const overdue = [...state.invoices.values()].filter(item => item.balance && item.event.due && item.event.due < today);
+    if (overdue.length) {
+      content.append(box('الاستحقاقات المتأخرة',[],listing(['الطرف','المستند','الاستحقاق','المتبقي','الإجراءات'],
+        overdue.map(item => [
+          partyName(item.event.party),refLabel(item.event),numbers(item.event.due),amountText(item.balance),
+          btn('عرض المستند',() => viewEntry(state.entries.find(entry => entry.event.id === item.event.id)),'small')
+        ]))));
+    }
+    content.append(box('أحدث الحركات', [btn('اليومية العامة',() => go('journal'))],journalTable(state.entries.slice(-8))));
+    const openJobs = book.jobs.filter(job => !state.costs.get(job.id).closed);
+    if (openJobs.length) content.append(box('أوامر التصنيع المفتوحة',[btn('أوامر التصنيع',() => go('jobs'))],jobTable(openJobs)));
+  }
+
+  function showAlerts(alerts,today) {
+    const stateOfDue = date => date < today ? el('strong',{class:'bad'},'متأخر') : tag(date === today ? 'اليوم' : 'خلال ٧ أيام');
+    content.append(box('استحقاقات العملاء والموردين',[],listing(
+      ['الطرف','المستند','الاستحقاق','الحالة','المتبقي','الإجراءات'],alerts.invoices.map(item => [
+        el('span',{},partyName(item.event.party),sub(item.customer ? 'عميل' : 'مورد')),
+        refLabel(item.event),numbers(item.event.due),stateOfDue(item.event.due),amountText(item.balance),invoiceLink(item)
+      ]),'لا توجد استحقاقات متأخرة أو مستحقة خلال ٧ أيام.')));
+    content.append(box('مواعيد تسليم أوامر التصنيع',[],listing(['أمر التصنيع','العميل','التسليم','الحالة','الإجراءات'],
+      alerts.jobs.map(job => [job.code + ' · ' + job.name,partyName(job.party),numbers(job.due),stateOfDue(job.due),
+        btn('عرض الأمر',() => jobDetail(job),'small')]),'لا توجد أوامر متأخرة أو مستحقة خلال ٧ أيام.')));
+    content.append(box('المواد عند حد إعادة الطلب',[],listing(['المادة','الرصيد','حد إعادة الطلب','الإجراءات'],
+      alerts.stock.map(item => [item.name,numbers(units(state.stock.get(item.id).qty) + ' ' + item.unit),
+        numbers(units(item.reorder)),btn('عرض المخزون',() => go('inventory'),'small')]),'لا توجد مواد عند حد إعادة الطلب.')));
+    content.append(box('الحركات التي لم يُرفق بها مستند',[],journalTable(alerts.missing,'جميع الحركات المالية المسجّلة لها مرفقات.')));
+  }
+
+  function showJournal() {
+    const search = field('بحث بالبيان أو المرجع','search',ledgerFilter);
+    const from = field('من تاريخ','from',ledgerDateFrom,{type:'date'});
+    const to = field('إلى تاريخ','to',ledgerDateTo,{type:'date'});
+    const filter = el('div',{class:'field-grid no-print'},search,from,to);
+    const result = el('div');
+    const list = () => {
+      ledgerFilter = val(filter,'search').value;
+      ledgerDateFrom = val(filter,'from').value;
+      ledgerDateTo = val(filter,'to').value;
+      const query = ledgerFilter.trim().toLocaleLowerCase();
+      return state.entries.filter(entry => {
+        const {event} = entry;
+        const match = !query || [eventLabel(event),event.ref,kindNames[event.kind],String(event.no)]
+          .some(value => value?.toLocaleLowerCase().includes(query));
+        return match && (!ledgerDateFrom || event.date >= ledgerDateFrom) && (!ledgerDateTo || event.date <= ledgerDateTo);
+      });
+    };
+    const redraw = () => result.replaceChildren(journalTable(list()));
+    filter.addEventListener('input',redraw);
+    redraw();
+    const headers = ['رقم القيد','التاريخ','نوع الحركة','البيان','الحساب','المدين','الدائن','المرجع'];
+    const csv = () => csvExport('اليومية العامة',headers,list().flatMap(entry => entry.lines.map(line => [
+      entry.event.no,entry.event.date,kindNames[entry.event.kind],eventLabel(entry.event),accountName(line.account),
+      line.debit / 100,line.credit / 100,entry.event.ref
+    ])));
+    content.append(box('دفتر اليومية',[
+      btn('قيد متعدد الأطراف',() => editEvent('journal'),'primary'),btn('تصدير CSV',csv),btn('طباعة',printCurrent)
+    ],filter,result));
+  }
+
+  function invoiceLink(invoice) {
+    return btn('عرض',() => viewEntry(state.entries.find(entry => entry.event.id === invoice.event.id)),'small');
+  }
+
+  function partyStatement(party, customer) {
+    const records = [...state.invoices.values()].filter(invoice => invoice.event.party === party.id && invoice.customer === customer);
+    const deposit = customer ? state.deposits.get(party.id) || 0 : 0;
+    const view = el('div',{class:'fields'},
+      metrics([['إجمالي المستندات',records.reduce((sum,item) => sum+item.total,0)],
+        ['المتبقي',records.reduce((sum,item) => sum+item.balance,0)],
+        ...(deposit ? [['دفعات مقدمة متاحة',deposit]] : [])]),
+      invoiceTable(records,customer),
+      box('الحركات المرتبطة',[],journalTable(state.entries.filter(entry =>
+        entry.event.party === party.id || records.some(item => item.event.id === entry.event.link)))));
+    open('كشف حساب ' + party.name,view);
+  }
+
+  function invoiceTable(invoices, customer) {
+    return listing(['رقم المستند','الطرف','التاريخ','الاستحقاق','الإجمالي','المتبقي','الإجراءات'],
+      [...invoices].reverse().map(invoice => {
+        const {event} = invoice;
+        return [refLabel(event),partyName(event.party),numbers(event.date),numbers(event.due || '—'),amountText(invoice.total),
+          amountText(invoice.balance),controls(invoiceLink(invoice),attachmentButton(event),invoice.balance ?
+            btn(customer ? 'تحصيل' : 'سداد',() => editEvent(customer ? 'collect' : 'pay',null,{link:event.id,amount:invoice.balance}),'small') : null)];
+      }),customer ? 'لا توجد فواتير مبيعات أو أرصدة عملاء.' : 'لا توجد فواتير مشتريات أو أرصدة موردين.');
+  }
+
+  function showTrade(customer) {
+    const role = customer ? 'customer' : 'supplier';
+    const invoices = [...state.invoices.values()].filter(invoice => invoice.customer === customer);
+    const people = book.parties.filter(party => [role,'both'].includes(party.role));
+    content.append(box(customer ? 'فواتير المبيعات' : 'فواتير المشتريات',[
+      btn(customer ? 'فاتورة مبيعات' : 'فاتورة مشتريات',() => editEvent(customer ? 'sale' : 'purchase'),'primary'),
+      btn(customer ? 'سند قبض' : 'سند دفع',() => editEvent(customer ? 'collect' : 'pay')),
+      customer ? btn('دفعة مقدمة',() => editEvent('customerDeposit')) : btn('رصيد مورد افتتاحي',() => editEvent('openAP')),
+      ...(customer ? [btn('تطبيق دفعة مقدمة',() => editEvent('applyDeposit'))] : [])
+    ],invoiceTable(invoices,customer)));
+    content.append(box(customer ? 'دليل العملاء' : 'دليل الموردين',[
+      btn(customer ? 'إضافة عميل' : 'إضافة مورد',() => formMaster('parties',null,{role})),
+      ...(customer ? [btn('رصيد عميل افتتاحي',() => editEvent('openAR'))] : [])
+    ],listing(['الاسم','التواصل','المتبقي','الإجراءات'],people.map(party => [
+      party.name,party.contact || '—',
+      amountText(invoices.filter(invoice => invoice.event.party === party.id).reduce((sum,invoice) => sum+invoice.balance,0)),
+      controls(btn('كشف الحساب',() => partyStatement(party,customer),'small'),btn('تعديل',() => formMaster('parties',party),'small'))
+    ]),customer ? 'أضف العميل لربط فواتيره ودفعاته بأوامر التصنيع.' : 'أضف المورد لربط فواتيره ودفعاته بالمشتريات.')));
+  }
+
+  function reconcile() {
+    const fields = el('div',{class:'field-grid'},field('الحساب','account','1000',{values:cashOptions()}),
+      field('تاريخ المطابقة','date',systemToday(),{type:'date',required:true}),
+      field('رصيد الكشف البنكي أو الجرد','statement','',{required:true,placeholder:'يمكن إدخال رصيد سالب'}));
+    const result = el('div');
+    const container = el('div',{class:'fields'},fields,result);
+    const error = errorArea();
+    const form = el('form',{},container,error,controls(el('button',{type:'submit',class:'primary'},'مطابقة')));
+    form.addEventListener('submit',event => {
+      event.preventDefault();
+      try {
+        const values = valuesOf(fields);
+        need(validDate(values.date),'أدخل تاريخ المطابقة.');
+        const clean = values.statement.trim();
+        const balance = /^[-−]/.test(clean) ? -readDecimal(clean.slice(1),2) : readDecimal(clean,2);
+        need(Number.isSafeInteger(balance),'أدخل رصيد الكشف بالريال السعودي.');
+        const ledger = statements(state,'',values.date).balances.get(values.account).closing;
+        const difference = balance-ledger;
+        error.hidden = true;
+        result.replaceChildren(metrics([['رصيد الدفتر',ledger],['رصيد الكشف',balance],['الفرق',difference]]),
+          info(difference ? 'يوجد فرق يحتاج إلى مراجعة الحركات أو الرصيد الافتتاحي.' : 'الرصيدان متطابقان في التاريخ المحدد.'));
+      } catch (problem) { error.textContent = problem.message; error.hidden = false; }
+    });
+    open('مطابقة رصيد البنك أو الخزينة',form);
+  }
+
+  function showCash() {
+    const totals = statements(state);
+    const cashRows = cashOptions().map(([id,name]) => {
+      const balance = totals.balances.get(id);
+      return [name,amountText(balance.debit),amountText(balance.credit),amountText(balance.closing),
+        btn('كشف الحساب',() => { reportAccount = id; reportKind = 'ledger'; go('reports'); },'small')];
+    });
+    content.append(box('الحسابات النقدية',[
+      btn('تحويل داخلي',() => editEvent('transfer'),'primary'),btn('مطابقة رصيد',reconcile),btn('رصيد افتتاحي',() => editEvent('opening')),
+      btn('قبض تمويل',() => editEvent('financeIn')),btn('رد تمويل',() => editEvent('financeOut'))
+    ],listing(['الحساب','مدين','دائن','رصيد الدفتر','الإجراءات'],cashRows)));
+    const balances = [...state.recoveries.values()];
+    content.append(box('العهد والمبالغ القابلة للاسترداد',[
+      btn('صرف عهدة',() => editEvent('advance')),btn('صرف مبلغ قابل للاسترداد',() => editEvent('recoverable'))
+    ],listing(['البيان','التاريخ','المبلغ','المتبقي','الإجراءات'],balances.map(item => [
+      eventLabel(item.event),numbers(item.event.date),amountText(item.event.amount),amountText(item.balance),
+      controls(btn('عرض',() => viewEntry(state.entries.find(entry => entry.event.id === item.event.id)),'small'),attachmentButton(item.event),
+        item.balance ? btn('قبض استرداد',() => editEvent('recoverRefund',null,{link:item.event.id,amount:item.balance}),'small') : null,
+        item.balance ? btn('تسوية بمستند',() => editEvent('settleAdvance',null,{link:item.event.id,amount:item.balance}),'small') : null)
+    ]))));
+    content.append(box('الحركات النقدية',[btn('صرف مصروف',() => editEvent('expense'))],journalTable(state.entries.filter(entry =>
+      entry.lines.some(line => state.chart.get(line.account).role === 'cash')))));
+  }
+
+  function showInventory() {
+    const rows = book.materials.map(item => {
+      const stock = state.stock.get(item.id);
+      const warning = item.reorder > 0 && stock.qty <= item.reorder;
+      return [
+        el('span',{},item.name,sub(item.code)),item.unit,numbers(units(stock.qty)),
+        amountText(stock.qty ? scale(stock.cost,1000,stock.qty) : 0),amountText(stock.cost),
+        warning ? tag('يحتاج إلى شراء') : '—',
+        controls(btn('تعديل',() => formMaster('materials',item),'small'),stock.qty ?
+          btn('صرف لأمر',() => editEvent('stockIssue',null,{material:item.id}),'small') : null)
+      ];
+    });
+    content.append(box('أرصدة مخزون المواد',[
+      btn('إضافة مادة',() => formMaster('materials'),'primary'),btn('إضافة كمية أو رصيد افتتاحي',() => editEvent('stockGain')),
+      btn('صرف مواد',() => editEvent('stockIssue')),btn('تسوية نقص',() => editEvent('stockLoss'))
+    ],listing(['المادة','الوحدة','الكمية','متوسط تكلفة الوحدة','قيمة المخزون','التنبيه','الإجراءات'],rows,
+      'ابدأ بإضافة ألواح الكوريان أو المواد الأخرى، ثم سجّل رصيدها الافتتاحي أو فاتورة شرائها.')));
+    content.append(box('حركات المخزون',[],journalTable(state.entries.filter(entry => inventoryKinds.includes(entry.event.kind) ||
+      entry.lines.some(line => line.account === '1120')))));
+  }
+
+  function jobDetail(job) {
+    const cost = state.costs.get(job.id);
+    const associated = state.entries.filter(entry => entry.event.job === job.id || entry.event.items?.some(item => item.job === job.id) ||
+      state.invoices.get(entry.event.link)?.event.job === job.id);
+    const result = el('div',{class:'fields'},
+      info([partyName(job.party),job.product,job.spec,job.due ? 'التسليم ' + job.due : ''].filter(Boolean).join(' · ')),
+      metrics([['تكلفة الأمر المسجّلة',cost.total],['أعمال تحت التنفيذ',cost.wip],['تكلفة محمّلة على الأعمال المسلّمة',cost.released],
+        ['المبيعات قبل الضريبة',cost.revenue],['المبلغ المسدّد على الفواتير',cost.receipts]]),
+      box('تفصيل التكلفة',[],listing(['البند','التكلفة'],[...cost.items.entries()].map(([group,amount]) => [groups[group],amountText(amount)]))),
+      box('الحركات المرتبطة',[],journalTable(associated)),
+      controls(btn('تكلفة مباشرة',() => editEvent('expense',null,{job:job.id})),btn('صرف مواد',() => editEvent('stockIssue',null,{job:job.id})),
+        btn('فاتورة مبيعات',() => editEvent('sale',null,{job:job.id,party:job.party})),
+        cost.closed ? null : btn('إقفال عند التسليم',() => editEvent('jobClose',null,{job:job.id}))));
+    open('أمر تصنيع ' + job.code,result);
+  }
+
+  function jobTable(jobs) {
+    return listing(['أمر التصنيع','العميل','المنتج','الحالة','التكلفة المباشرة','الأعمال تحت التنفيذ','الإجراءات'],jobs.map(job => {
+      const cost = state.costs.get(job.id);
+      return [
+        el('span',{},job.name,sub(job.code)),partyName(job.party),job.product,tag(cost.closed ? 'مسلّم' : 'قيد التنفيذ'),
+        amountText(cost.total),amountText(cost.wip),controls(btn('عرض',() => jobDetail(job),'small'),btn('تعديل',() => formMaster('jobs',job),'small'))
+      ];
+    }),'أضف العميل أولًا، ثم أنشئ أمر تصنيع واربط به المواد والتكاليف المباشرة.');
+  }
+
+  function showJobs() {
+    content.append(box('سجل أوامر التصنيع',[btn('أمر تصنيع جديد',() => formMaster('jobs'),'primary'),
+      btn('إضافة عميل',() => formMaster('parties',null,{role:'customer'}))],jobTable(book.jobs)));
+  }
+
+  function showAssets() {
+    const active = [...state.assetRegister.values()];
+    content.append(box('سجل المعدات والأصول الثابتة',[
+      btn('شراء أصل نقدًا',() => editEvent('asset'),'primary'),btn('تسجيل إهلاك',() => editEvent('depreciation')),btn('بيع أصل',() => editEvent('disposal'))
+    ],listing(['اسم الأصل','تاريخ الشراء','التكلفة','مجمع الإهلاك','صافي القيمة','الحالة'],active.map(asset => [
+      asset.name,numbers(asset.date),amountText(asset.value),amountText(asset.depreciation),
+      amountText(asset.disposal ? 0 : asset.value-asset.depreciation),tag(asset.disposal ? 'تم الاستبعاد' : 'قيد الاستخدام')
+    ]),'تظهر المعدات المسجّلة ضمن فواتير الموردين ومشتريات الأصول النقدية.')));
+    content.append(box('قيود الأصول',[],journalTable(state.entries.filter(entry => entry.lines.some(line => ['1200','1290'].includes(line.account))))));
+  }
+
+  const totalValues = (rows, index) => rows.reduce((sum,row) => sum+row[index],0);
+  function reportData(kind, account, from, to) {
+    const totals = statements(state,from,to);
+    let heads = ['البند','المبلغ'];
+    let numeric = [1];
+    let rows;
+    if (kind === 'trial') {
+      heads = ['رقم الحساب','الحساب','افتتاحي مدين','افتتاحي دائن','حركة مدينة','حركة دائنة','ختامي مدين','ختامي دائن'];
+      numeric = [2,3,4,5,6,7];
+      rows = [...totals.balances].filter(([,item]) => item.opening || item.debit || item.credit).map(([id,item]) => [
+        id,accountName(id),Math.max(item.opening,0),Math.max(-item.opening,0),item.debit,item.credit,Math.max(item.closing,0),Math.max(-item.closing,0)
+      ]);
+      if (rows.length) rows.push(['','الإجمالي',...numeric.map(index => totalValues(rows,index))]);
+    } else if (kind === 'income') {
+      rows = [...totals.balances].filter(([id,item]) =>
+        ['revenue','cogs','expense'].includes(state.chart.get(id).type) && item.credit !== item.debit).map(([id,item]) =>
+        [accountName(id),state.chart.get(id).type === 'revenue' ? item.credit-item.debit : item.debit-item.credit]);
+      rows.push(['إجمالي الإيرادات',totals.income.revenue],['إجمالي تكلفة الأعمال المسلّمة',totals.income.cogs],
+        ['مجمل الربح',totals.income.revenue-totals.income.cogs],['إجمالي المصروفات',totals.income.expense],
+        ['صافي الربح أو الخسارة',totals.income.result]);
+      rows = rows.filter(([,value]) => value);
+    } else if (kind === 'position') {
+      const position = totals.position;
+      rows = [];
+      for (const type of ['asset','liability','equity']) {
+        rows.push(...[...totals.balances].filter(([id,item]) => state.chart.get(id).type === type && item.closing)
+          .map(([id,item]) => [accountName(id),type === 'asset' ? item.closing : -item.closing]));
+        if (position[type]) rows.push(['إجمالي ' + accountGroups[type],position[type]]);
+      }
+      if (position.earnings) rows.push(['نتائج النشاط المتراكمة حتى التاريخ',position.earnings]);
+      const right = position.liability + position.equity + position.earnings;
+      if (right) rows.push(['إجمالي الالتزامات وحقوق الملكية',right]);
+      if (position.difference) rows.push(['فرق المطابقة',position.difference]);
+    } else if (kind === 'flow') {
+      const flow = totals.cashFlow;
+      rows = [
+        ['رصيد النقد الافتتاحي المسجّل',flow.opening],['صافي التدفقات التشغيلية',flow.operating],
+        ['صافي التدفقات الاستثمارية',flow.investing],['صافي التدفقات التمويلية',flow.financing],
+        ['صافي التغير في النقد',flow.operating+flow.investing+flow.financing],
+        [totals.hasOpeningCash ? 'رصيد النقد الختامي المسجّل' : 'صافي النقد منذ بدء التسجيل',flow.closing]
+      ];
+    } else if (kind === 'vat') {
+      const inputs = totals.balances.get('1170');
+      const outputs = totals.balances.get('2130');
+      const collected = outputs.credit-outputs.debit;
+      const paid = inputs.debit-inputs.credit;
+      rows = [['ضريبة المخرجات المسجّلة للفترة',collected],['ضريبة المدخلات المسجّلة للفترة',paid],['صافي ضريبة الفترة',collected-paid]]
+        .filter(([,value]) => value);
+    } else {
+      heads = ['التاريخ','القيد','البيان','مدين','دائن','الرصيد مدين موجب'];
+      numeric = [3,4,5];
+      let rolling = totals.balances.get(account).opening;
+      rows = rolling ? [['','','رصيد أول الفترة',0,0,rolling]] : [];
+      for (const entry of state.entries) {
+        if ((from && entry.event.date < from) || (to && entry.event.date > to)) continue;
+        const matching = entry.lines.filter(line => line.account === account);
+        if (!matching.length) continue;
+        const debit = matching.reduce((total,line) => total+line.debit,0);
+        const credit = matching.reduce((total,line) => total+line.credit,0);
+        rolling += debit-credit;
+        rows.push([entry.event.date,entry.event.no,eventLabel(entry.event),debit,credit,rolling]);
+      }
+    }
+    return {heads,numeric,rows,totals};
+  }
+
+  function showReports() {
+    const nav = tabs(reportTypes,reportKind,kind => { reportKind = kind; render(); });
+    const range = el('div',{class:'field-grid no-print'},
+      field('من تاريخ','from',reportFrom,{type:'date'}),field('إلى تاريخ','to',reportTo,{type:'date'}));
+    if (reportKind === 'ledger') range.append(field('الحساب','account',reportAccount,{
+      values:[...state.chart.values()].map(account => [account.id,account.id + ' · ' + account.name])
+    }));
+    if (reportKind === 'position') {
+      val(range,'from').disabled = true;
+      val(range,'from').closest('label').hidden = true;
+    }
+    const result = el('div',{class:'fields'});
+    const calc = () => reportData(reportKind,reportAccount,reportKind === 'position' ? '' : reportFrom,reportTo || '9999-12-31');
+    const redraw = () => {
+      if (reportFrom && reportTo && reportFrom > reportTo && reportKind !== 'position') {
+        result.replaceChildren(info('تاريخ بداية الفترة يأتي بعد نهايتها.','notice'));
+        return;
+      }
+      const dataset = calc();
+      const note = reportKind === 'vat' ? info('يعرض الملخص الضريبة المدخلة في المستندات والقيود خلال الفترة.')
+        : ['position','flow'].includes(reportKind) && !dataset.totals.hasOpeningCash ?
+          info('تستند القيم إلى القيود المسجّلة. يُستكمل رصيد النقد عند إدخال الرصيد الافتتاحي.','notice') : null;
+      const period = [reportKind === 'position' ? '' : reportFrom,reportTo].filter(Boolean).join(' إلى ');
+      result.replaceChildren(info(period ? 'الفترة ' + period : 'جميع التواريخ المسجّلة'),note || el('span'),
+        listing(dataset.heads,dataset.rows.map(row => row.map((value,index) => dataset.numeric.includes(index) ?
+          (value === 0 && ['trial','ledger'].includes(reportKind) ? '—' : amountText(value)) : value)), 'لا توجد قيم مسجّلة للفترة.'));
+      if (reportKind === 'trial' && dataset.rows.length) {
+        const total = dataset.rows.at(-1);
+        const matched = total[2] === total[3] && total[4] === total[5] && total[6] === total[7];
+        result.append(info(matched ? 'ميزان المراجعة متوازن.' : 'يوجد فرق في ميزان المراجعة.',matched ? 'note' : 'notice'));
+      }
+    };
+    range.addEventListener('input',() => {
+      reportFrom = val(range,'from').value;
+      reportTo = val(range,'to').value;
+      reportAccount = val(range,'account')?.value || reportAccount;
+      redraw();
+    });
+    redraw();
+    const title = reportTypes[reportKind];
+    content.append(nav,box(title,[
+      btn('تصدير CSV',() => {
+        if (reportFrom && reportTo && reportFrom > reportTo && reportKind !== 'position') return notify('صحّح فترة التقرير قبل التصدير.',true);
+        const report = calc();
+        csvExport(title,report.heads,report.rows.map(row => row.map((value,index) => report.numeric.includes(index) ? value/100 : value)));
+      }),
+      btn('طباعة',() => withPrint(title,result.cloneNode(true)))
+    ],range,result));
+  }
+
+  let chartFrom = '';
+  let chartTo = '';
+  function showCharts() {
+    const range = el('div',{class:'field-grid no-print'},
+      field('من تاريخ','from',chartFrom,{type:'date'}),field('إلى تاريخ','to',chartTo,{type:'date'}));
+    const result = el('div');
+    const redraw = () => {
+      if (chartFrom && chartTo && chartFrom > chartTo) {
+        result.replaceChildren(info('تاريخ بداية الفترة يأتي بعد نهايتها.','notice'));
+        return;
+      }
+      const to = chartTo || '9999-12-31';
+      const monthly = monthlySeries(state,chartFrom,to);
+      if (!monthly.length) {
+        result.replaceChildren(info('لا توجد حركات في هذه الفترة. سجّل حركات أو جرّب البيانات التوضيحية من صفحة الإعدادات.','empty'),
+          controls(btn('تجربة ببيانات توضيحية',loadDemo)));
+        return;
+      }
+      const sum = key => monthly.reduce((total,m) => total + m[key],0);
+      const cats = monthly.map(m => m.label);
+      const totals = statements(state,chartFrom,to);
+      const costs = costBreakdown(state,chartFrom,to);
+      const groupsTotal = new Map();
+      for (const cost of state.costs.values()) for (const [group,amount] of cost.items) groupsTotal.set(group,(groupsTotal.get(group) || 0) + amount);
+      const jobCosts = book.jobs.map(job => [job.code + ' · ' + job.name,state.costs.get(job.id).total]).filter(([,v]) => v).sort((a,b) => b[1] - a[1]).slice(0,8);
+      const receivables = new Map(), payables = new Map();
+      for (const invoice of state.invoices.values()) {
+        if (!invoice.balance) continue;
+        const target = invoice.customer ? receivables : payables;
+        const name = state.parties.get(invoice.event.party)?.name || '—';
+        target.set(name,(target.get(name) || 0) + invoice.balance);
+      }
+      const topList = map => [...map].sort((a,b) => b[1] - a[1]).slice(0,8);
+      const assets = [...totals.balances].filter(([id,item]) => state.chart.get(id).type === 'asset' && item.closing > 0)
+        .map(([id,item]) => [state.chart.get(id).name,item.closing]).sort((a,b) => b[1] - a[1]);
+      const none = text => info(text,'empty');
+      result.replaceChildren(
+        metrics([['الإيرادات',sum('revenue')],['التكاليف والمصروفات',sum('cost')],['صافي النتيجة',sum('revenue') - sum('cost')],
+          ['المقبوضات النقدية',sum('cashIn')],['المدفوعات النقدية',sum('cashOut')]]),
+        el('div',{class:'chart-grid'},
+          box('الإيرادات مقابل التكاليف شهريًا',[],barChart(cats,[
+            {label:'الإيرادات',color:palette[0],values:monthly.map(m => m.revenue)},
+            {label:'التكاليف والمصروفات',color:palette[1],values:monthly.map(m => m.cost)}],'الإيرادات مقابل التكاليف')),
+          box('صافي الربح أو الخسارة شهريًا',[],barChart(cats,[{label:'صافي النتيجة',color:palette[2],values:monthly.map(m => m.result)}],'صافي النتيجة')),
+          box('المقبوضات والمدفوعات النقدية',[],barChart(cats,[
+            {label:'المقبوضات',color:palette[0],values:monthly.map(m => m.cashIn)},
+            {label:'المدفوعات',color:palette[3],values:monthly.map(m => m.cashOut)}],'التدفق النقدي')),
+          box('رصيد النقد في نهاية كل شهر',[],lineChart(cats,monthly.map(m => m.balance),'رصيد النقد',palette[4])),
+          box('توزيع التكاليف والمصروفات',[],costs.length ? donutChart(costs,'توزيع التكاليف') : none('لا توجد مصروفات في الفترة.')),
+          box('تكلفة أوامر التصنيع حسب البند',[],groupsTotal.size ? donutChart([...groupsTotal].map(([g,v]) => [groups[g],v]).sort((a,b) => b[1] - a[1]),'بنود التكلفة') : none('لا توجد تكاليف مباشرة على أوامر التصنيع.')),
+          box('أعلى أوامر التصنيع تكلفة',[],jobCosts.length ? hbarChart(jobCosts,palette[1]) : none('لا توجد أوامر تصنيع بتكاليف.')),
+          box('مكوّنات الأصول',[],assets.length ? donutChart(assets,'الأصول') : none('لا توجد أصول بأرصدة.')),
+          box('المستحق من العملاء',[],receivables.size ? hbarChart(topList(receivables),palette[0]) : none('لا توجد مبالغ مستحقة من العملاء.')),
+          box('المستحق للموردين',[],payables.size ? hbarChart(topList(payables),palette[3]) : none('لا توجد مبالغ مستحقة للموردين.'))),
+        box('بيانات الرسوم الشهرية',[btn('تصدير CSV',() => csvExport('الملخص الشهري',
+          ['الشهر','الإيرادات','التكاليف والمصروفات','صافي النتيجة','المقبوضات','المدفوعات','رصيد النقد'],
+          monthly.map(m => [m.ym,m.revenue / 100,m.cost / 100,m.result / 100,m.cashIn / 100,m.cashOut / 100,m.balance / 100])),'small')],
+          listing(['الشهر','الإيرادات','التكاليف والمصروفات','صافي النتيجة','المقبوضات','المدفوعات','رصيد النقد'],
+            monthly.map(m => [m.fullLabel,amountText(m.revenue),amountText(m.cost),amountText(m.result),amountText(m.cashIn),amountText(m.cashOut),amountText(m.balance)]))));
+    };
+    range.addEventListener('input',() => {
+      chartFrom = val(range,'from').value;
+      chartTo = val(range,'to').value;
+      redraw();
+    });
+    redraw();
+    content.append(box('فترة التحليل',[btn('طباعة / PDF',printCurrent)],range),result);
+  }
+
+  function loadDemo() {
+    const run = () => commit({...demoBook(systemToday()),key:book.key},'تم تحميل البيانات التوضيحية. يمكنك مسحها من صفحة الإعدادات.');
+    if (!book.events.length && !book.parties.length && !book.jobs.length) run();
+    else confirmation('تحميل بيانات توضيحية','ستحل البيانات التوضيحية محل بياناتك الحالية في هذا المتصفح. نزّل نسخة JSON احتياطية أولًا إن أردت الاحتفاظ ببياناتك.',run);
+  }
+
+  function clearAll() {
+    confirmation('مسح كل البيانات','سيُمسح كل ما في هذا المتصفح من حركات وعملاء وموردين ومواد وأوامر تصنيع. نزّل نسخة JSON احتياطية أولًا إن أردت الاحتفاظ بها. لا يمكن التراجع.',() => {
+      commit({...book,profile:{name:'CREVO'},accounts:[],parties:[],materials:[],jobs:[],audit:[],events:[],nextNo:1},'تم مسح البيانات. يمكنك البدء من جديد.');
+    });
+  }
+
+  function printAudit() {
+    return listing(['وقت التعديل','القيد','الحركة','الإجراء','قبل','بعد'],[...book.audit].reverse().map(row => [
+      numbers(new Intl.DateTimeFormat('ar-SA',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Riyadh',calendar:'gregory'}).format(new Date(row.time))),
+      numbers(row.no),kindNames[row.kind],row.action,row.before || '—',row.after || '—'
+    ]),'جميع الحركات الحالية واردة عند بدء التسجيل.');
+  }
+
+  function restoreFile(file) {
+    return file.text().then(value => {
+      const candidate = JSON.parse(value);
+      need(typeof candidate.nextNo === 'number' && candidate.nextNo > candidate.events.reduce((max,event) => Math.max(max,event.no),0),
+        'ترقيم نسخة البيانات غير صالح.');
+      derive(candidate);
+      confirmation('استعادة نسخة احتياطية','ستُفتح بيانات النسخة المحددة في هذه الجلسة. احفظ نسخة من البيانات الحالية للاحتفاظ بها.',() => {
+        commit({...candidate,key:book.key},'استُعيدت النسخة الاحتياطية.');
+      });
+    }).catch(error => notify(error instanceof SyntaxError ? 'ملف النسخة الاحتياطية غير صالح.' : error.message,true));
+  }
+
+  function showSettings() {
+    const fields = el('div',{class:'field-grid'},field('اسم المنشأة','name',book.profile.name,{required:true}));
+    const form = el('form',{},fields,controls(el('button',{type:'submit',class:'primary'},'حفظ اسم المنشأة')));
+    form.addEventListener('submit',event => {
+      event.preventDefault();
+      const name = normalizeText(val(fields,'name').value);
+      if (!name) return notify('أدخل اسم المنشأة.',true);
+      commit({...book,profile:{name}},'تم حفظ الاسم.');
+    });
+    const file = el('input',{type:'file',accept:'.json,application/json'});
+    file.addEventListener('change',() => { if (file.files.length) void restoreFile(file.files[0]); });
+    content.append(box('بيانات المنشأة',[],form));
+    content.append(box('دليل الحسابات',[
+      btn('إضافة حساب',() => formMaster('accounts'),'primary'),btn('قيد رصيد افتتاحي',() => editEvent('opening'))
+    ],listing(['الرمز','اسم الحساب','التصنيف','الإجراءات'],[...state.chart.values()].map(account => [
+      account.id,account.name,account.role === 'cash' ? 'بنك أو خزينة' : accountGroups[account.type],
+      book.accounts.some(item => item.id === account.id) ? btn('تعديل',() => formMaster('accounts',account),'small') : '—'
+    ]))));
+    content.append(box('النسخ الاحتياطي',[
+      btn('تنزيل نسخة بيانات JSON',exportBackup),
+      btn('حفظ برنامج HTML بالبيانات',exportHtml)
+    ],el('label',{},el('span',{},'استعادة نسخة JSON'),file),
+    info('البيانات محفوظة في هذا المتصفح على هذا الجهاز فقط. لنقلها إلى جهاز آخر: نزّل نسخة JSON ثم استعدها من الجهاز الآخر. ملف HTML الناتج يحتوي على البرنامج والبيانات والمرفقات.')));
+    content.append(box('التجربة والبدء من جديد',[btn('تحميل بيانات توضيحية',loadDemo),btn('مسح كل البيانات',clearAll,'danger')],
+      info('البيانات التوضيحية تعرض مصنعًا افتراضيًا لمدة ٦ أشهر لتجربة التقارير والرسوم البيانية، ثم امسحها وابدأ ببياناتك.')));
+    content.append(box('سجل الإضافة والتعديل والحذف',[],printAudit()));
+  }
+
+  function exportHtml() {
+    const copy = document.documentElement.cloneNode(true);
+    copy.querySelector('#book-data').textContent = serializeData({...book,key:newId()});
+    copy.querySelector('#dialog').removeAttribute('open');
+    for (const id of ['content','dialog-content','print-sheet','navigation','status']) copy.querySelector('#' + id).replaceChildren();
+    copy.querySelector('#status').hidden = true;
+    copy.querySelector('body').classList.remove('print-document');
+    blobDownload('CREVO_حسابات.html','<!doctype html>\n' + copy.outerHTML,'text/html;charset=utf-8');
+    notify('تم تجهيز نسخة HTML بالبيانات الحالية.');
+  }
+
+  function exportBackup() {
+    blobDownload('نسخة_حسابات_CREVO.json',JSON.stringify(book,null,2),'application/json');
+  }
+
+  function printCurrent() {
+    if (dialog.open) dialog.close();
+    withPrint(view === 'reports' ? reportTypes[reportKind] : routes[view],content.cloneNode(true));
+  }
+
+  function exportCurrentCsv() {
+    if (dialog.open) dialog.close();
+    if (view === 'reports') {
+      if (reportFrom && reportTo && reportFrom > reportTo && reportKind !== 'position') return notify('صحّح فترة التقرير قبل التصدير.',true);
+      const report = reportData(reportKind,reportAccount,reportKind === 'position' ? '' : reportFrom,reportTo || '9999-12-31');
+      csvExport(reportTypes[reportKind],report.heads,report.rows.map(row => row.map((value,index) => report.numeric.includes(index) ? value/100 : value)));
+      return;
+    }
+    const cellValue = cell => {
+      const amount = cell.querySelector('[data-csv-amount]');
+      if (amount) return Number(amount.dataset.csvAmount);
+      return normalizeText(cell.innerText || cell.textContent);
+    };
+    const data = [];
+    for (const block of content.children) {
+      if (block.className === 'metrics') {
+        data.push(['البند','المبلغ'],...[...block.children].map(card => [cellValue(card.querySelector('dt')),cellValue(card.querySelector('dd'))]),[]);
+      }
+      const tables = block.querySelectorAll('table');
+      if (!tables.length) continue;
+      const label = block.querySelector('h2');
+      if (label) data.push([label.textContent]);
+      for (const table of tables) {
+        const headings = [...table.querySelectorAll('th')];
+        const fields = headings.map((heading,index) => ({heading,index})).filter(({heading}) => heading.className !== 'no-print');
+        data.push(fields.map(({heading}) => cellValue(heading)));
+        for (const row of table.querySelector('tbody').querySelectorAll('tr')) {
+          data.push(fields.map(({index}) => cellValue(row.children[index])));
+        }
+        data.push([]);
+      }
+    }
+    if (!data.length) return notify('لا توجد بيانات للتصدير في الصفحة الحالية.',true);
+    const [header,...rows] = data;
+    csvExport(routes[view],header,rows);
+  }
+
+  function exportMenu() {
+    const download = callback => () => { if (dialog.open) dialog.close(); callback(); };
+    open('تصدير ' + (view === 'reports' ? reportTypes[reportKind] : routes[view]),el('div',{class:'fields'},
+      controls(btn('تصدير الصفحة CSV',exportCurrentCsv,'primary'),btn('حفظ الصفحة PDF',printCurrent)),
+      controls(btn('حفظ نسخة HTML',download(exportHtml)),btn('تنزيل نسخة بيانات JSON',download(exportBackup))),
+      info('صيغة PDF متاحة عبر «حفظ بصيغة PDF» في نافذة الطباعة. نسخة HTML تشمل البرنامج والبيانات والمرفقات.')));
+  }
+
+  function render() {
+    $('brand').textContent = book.profile.name;
+    $('page-title').textContent = routes[view];
+    document.title = routes[view] + ' | ' + book.profile.name;
+    const context = state.entries.at(-1)?.event.date;
+    $('top-context').textContent = context ? 'آخر قيد مسجّل · ' + context : book.profile.name;
+    const today = systemToday();
+    const alerts = alertsOverview(state,today);
+    const badge = $('alert-count');
+    badge.textContent = String(alerts.count);
+    badge.hidden = alerts.count === 0;
+    $('navigation').replaceChildren(...Object.entries(routes).map(([id,label]) => el('a',{
+      href:'#' + id,'aria-current':id === view ? 'page' : null
+    },label)));
+    content.replaceChildren();
+    switch (view) {
+      case 'dashboard': showDashboard(); break;
+      case 'journal': showJournal(); break;
+      case 'sales': showTrade(true); break;
+      case 'purchases': showTrade(false); break;
+      case 'cash': showCash(); break;
+      case 'inventory': showInventory(); break;
+      case 'jobs': showJobs(); break;
+      case 'assets': showAssets(); break;
+      case 'reports': showReports(); break;
+      case 'charts': showCharts(); break;
+      case 'alerts': showAlerts(alerts,today); break;
+      case 'settings': showSettings(); break;
+    }
+  }
+
+  function navigate() {
+    view = Object.hasOwn(routes,location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
+    render();
+    window.scrollTo(0,0);
+  }
+
+  function go(route) {
+    if (location.hash === '#' + route) navigate();
+    else location.hash = route;
+  }
+
+  $('close-dialog').addEventListener('click',() => dialog.close());
+  $('global-add').addEventListener('click',picker);
+  $('print-page').addEventListener('click',printCurrent);
+  $('export-page').addEventListener('click',exportMenu);
+  $('alerts-button').addEventListener('click',() => go('alerts'));
+  window.addEventListener('hashchange',navigate);
+  navigate();
+}
+
+if (typeof document !== 'undefined') {
+  startFactory();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+</script>
+</body>
+</html>
