@@ -122,6 +122,7 @@ body.auth-open{overflow:hidden}
 .auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:4px}
 .auth-brand strong{letter-spacing:.16em;font-size:1.35rem;display:block}
 .auth-brand small{color:var(--muted)}
+.reveal{display:flex;align-items:center;gap:6px;font-size:.86rem;color:var(--muted)}.reveal input{width:auto;min-height:0}
 .auth-links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem}
 .auth-links button{background:none;border:0;padding:0;min-height:0;color:var(--green2);text-decoration:underline;font-weight:400}
 .auth-card .note.ok{color:#2f6b45}
@@ -2320,6 +2321,9 @@ function startFactory() {
     const email = field('البريد الإلكتروني','email','',{type:'email',required:true});
     const password = field('كلمة المرور','password','',{type:'password',required:true});
     for (const node of [email,password]) node.querySelector('input').setAttribute('dir','ltr');
+    const reveal = el('input',{type:'checkbox'});
+    reveal.addEventListener('change',() => { password.querySelector('input').type = reveal.checked ? 'text' : 'password'; });
+    const passBlock = el('div',{class:'fields'},password,el('label',{class:'reveal'},reveal,' إظهار كلمة المرور'));
     email.querySelector('input').setAttribute('autocomplete','email');
     const links = (...items) => el('div',{class:'auth-links'},...items.map(([text,go]) => btn(text,go)));
     const localOnly = ['العمل على هذا الجهاز فقط (بدون مشاركة)',() => {
@@ -2342,7 +2346,7 @@ function startFactory() {
     let body;
     if (mode === 'signup') {
       password.querySelector('input').setAttribute('autocomplete','new-password');
-      body = form('إنشاء حساب جديد',[email,password,info('بعد الإنشاء تصلك رسالة تأكيد على بريدك. ثم يضيف مالك الحساب بريدك إلى فريق العمل.')],'إنشاء الحساب',async values => {
+      body = form('إنشاء حساب جديد',[email,passBlock,info('بعد الإنشاء تصلك رسالة تأكيد على بريدك. ثم يضيف مالك الحساب بريدك إلى فريق العمل.')],'إنشاء الحساب',async values => {
         const {error} = await cloud.auth.signUp({email:values.email.trim(),password:values.password,options:{emailRedirectTo:redirect}});
         if (error) throw error;
         success('تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول.');
@@ -2355,12 +2359,13 @@ function startFactory() {
       },links(['رجوع لتسجيل الدخول',() => showAuth('signin')]));
     } else if (mode === 'newpass') {
       password.querySelector('input').setAttribute('autocomplete','new-password');
-      body = form('اختر كلمة مرور جديدة',[password],'حفظ كلمة المرور',async values => {
+      body = form('اختر كلمة مرور جديدة',[passBlock],'حفظ كلمة المرور',async values => {
         const {data,error} = await cloud.auth.updateUser({password:values.password});
         if (error) throw error;
         await cloudStart(data.user ? (await cloud.auth.getSession()).data.session : null);
+        hideAuth();
         notify('تم تغيير كلمة المرور.');
-      });
+      },cloudOn ? links(['إلغاء',hideAuth]) : undefined);
     } else if (mode === 'notMember') {
       body = el('div',{class:'fields'},el('h2',{},'بانتظار إضافتك للفريق'),
         info('تم الدخول بالبريد ' + cloudEmail + '، لكنه غير مضاف بعد إلى فريق العمل. اطلب من مالك الحساب إضافته من «الإعدادات» ← «فريق العمل»، ثم اضغط «إعادة المحاولة».'),
@@ -2368,7 +2373,7 @@ function startFactory() {
           btn('تسجيل الخروج',signOut)));
     } else {
       password.querySelector('input').setAttribute('autocomplete','current-password');
-      body = form('تسجيل الدخول',[email,password],'دخول',async values => {
+      body = form('تسجيل الدخول',[email,passBlock],'دخول',async values => {
         const {data,error} = await cloud.auth.signInWithPassword({email:values.email.trim(),password:values.password});
         if (error) throw error;
         localStorage.removeItem('crevo-mode');
@@ -2423,7 +2428,7 @@ function startFactory() {
       team.replaceChildren(...parts);
     };
     void loadTeam();
-    return box('الحساب والعمل المشترك',[btn('تحديث الآن',() => pullRemote()),btn('تسجيل الخروج',signOut,'danger')],
+    return box('الحساب والعمل المشترك',[btn('تحديث الآن',() => pullRemote()),btn('تغيير كلمة المرور',() => showAuth('newpass')),btn('تسجيل الخروج',signOut,'danger')],
       info('مسجّل الدخول بالبريد ' + cloudEmail + (cloudRole === 'owner' ? ' (مالك الحساب)' : ' (عضو)') + '. كل حركة تُحفظ أونلاين وتظهر فورًا لكل أعضاء الفريق.'),
       el('h3',{},'فريق العمل'),team);
   }
