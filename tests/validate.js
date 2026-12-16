@@ -12,7 +12,7 @@ const check = (ok, message) => {
   if (!ok) failures += 1;
 };
 
-for (const file of ['manifest.webmanifest', 'icon.svg', 'sw.js', '.nojekyll']) {
+for (const file of ['manifest.webmanifest', 'icon.svg', 'sw.js', '.nojekyll', 'vendor/supabase.js']) {
   check(fs.existsSync(path.join(root, file)), 'الملف موجود: ' + file);
 }
 JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
@@ -26,7 +26,7 @@ check(seed.events.length === 0, 'النسخة المنشورة تبدأ فارغ
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 check(scripts.length === 1, 'يوجد سكربت البرنامج');
 const context = vm.createContext({console, Intl, Date, Math, Number, String, BigInt, Map, Set, JSON, Object, Array, Error, globalThis: {}});
-vm.runInContext(scripts[0] + '\n;globalThis.__t = {derive, statements, demoBook, monthlySeries, costBreakdown, niceTicks, routes};', context);
+vm.runInContext(scripts[0] + '\n;globalThis.__t = {derive, statements, demoBook, monthlySeries, costBreakdown, niceTicks, routes, mergeBooks, idsOf, CLOUD};', context);
 const t = context.globalThis.__t;
 check(typeof t.derive === 'function', 'الكود يعمل بدون أخطاء');
 check(Object.keys(t.routes).includes('charts'), 'صفحة الرسوم البيانية مسجّلة');
@@ -50,6 +50,22 @@ for (const today of ['2026-01-05', '2026-03-31', '2026-12-16', '2027-07-01']) {
   check(monthly.at(-1).balance === totals.cashFlow.closing, 'رصيد النقد في الرسم = التدفقات النقدية (' + today + ')');
   check(t.costBreakdown(state).length > 0, 'توزيع التكاليف به بيانات (' + today + ')');
 }
+// المزامنة: الدمج يضيف حركات الجهاز الجديدة فقط، ولا يعيد ما حذفه مستخدم آخر.
+{
+  const all = t.demoBook('2026-12-16');
+  const baseBook = {...all, events: all.events.slice(0, 10)};
+  const base = t.idsOf(baseBook);
+  const remote = {...all, events: [...all.events.slice(0, 9), ...all.events.slice(10, 15)], nextNo: 16, audit: []};
+  const local = {...all, events: [...all.events.slice(0, 10), ...all.events.slice(15)], audit: []};
+  const {book: merged, added} = t.mergeBooks(remote, local, base);
+  const ids = merged.events.map(e => e.id);
+  check(added === all.events.length - 15, 'الدمج يضيف حركات الجهاز الجديدة');
+  check(!ids.includes(all.events[9].id), 'الدمج لا يعيد حركة حذفها مستخدم آخر');
+  check(new Set(merged.events.map(e => e.no)).size === merged.events.length, 'أرقام القيود بعد الدمج غير مكررة');
+  check(new Set(ids).size === ids.length, 'لا توجد حركات مكررة بعد الدمج');
+}
+check(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(t.CLOUD.url) && t.CLOUD.key.startsWith('sb_publishable_'), 'إعدادات العمل المشترك تستخدم المفتاح العام فقط');
+check(!/sb_secret_|service_role/.test(html), 'لا يوجد أي مفتاح سري في الموقع');
 const ticks = t.niceTicks(-1234, 98765);
 check(ticks[0] <= -1234 && ticks.at(-1) >= 98765, 'محاور الرسم البياني تغطي القيم');
 

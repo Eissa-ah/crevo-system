@@ -114,6 +114,18 @@ input:invalid[aria-invalid=true]{border-color:var(--red)}
 .welcome button{color:var(--text)}
 .welcome button.primary{background:var(--gold);border-color:var(--gold);color:#1c1f22}
 @media(max-width:700px){.chart text{font-size:22px}.donut-wrap{grid-template-columns:1fr}.donut-wrap svg{max-width:210px;margin:auto}.hbar{grid-template-columns:1fr auto}.hbar .track{grid-column:1/-1;grid-row:2}}
+.sync{display:inline-flex;align-items:center;font-size:.8rem;padding:4px 10px;border-radius:99px;background:var(--tint);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.sync.error{background:#f8e6e2;color:var(--red);border-color:#e7c3bb}
+.auth-screen{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#1c1f22 0%,#2e3236 55%,#4a4137 100%);display:grid;place-items:center;padding:16px;overflow:auto}
+body.auth-open{overflow:hidden}
+.auth-card{width:min(430px,100%);background:var(--white);border-radius:14px;padding:22px;border-top:4px solid var(--gold);box-shadow:0 10px 40px #0007;display:grid;gap:12px}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:4px}
+.auth-brand strong{letter-spacing:.16em;font-size:1.35rem;display:block}
+.auth-brand small{color:var(--muted)}
+.auth-links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem}
+.auth-links button{background:none;border:0;padding:0;min-height:0;color:var(--green2);text-decoration:underline;font-weight:400}
+.auth-card .note.ok{color:#2f6b45}
+@media print{.auth-screen,.sync{display:none!important}}
 @media print{.chart-grid{display:block}.chart-grid>.panel{break-inside:avoid}}
 @media(max-width:900px){:root{--nav-width:175px}}
 @media(max-width:700px){
@@ -164,6 +176,7 @@ input:invalid[aria-invalid=true]{border-color:var(--red)}
     <header class="top">
       <div><small id="top-context">CREVO</small><h1 id="page-title">لوحة المعلومات</h1></div>
       <div class="actions toolbar no-print" aria-label="أدوات الصفحة">
+        <span class="sync" id="sync-status" role="status" hidden></span>
         <button type="button" class="primary" id="global-add">إضافة حركة</button>
         <button type="button" id="print-page">طباعة / PDF</button>
         <button type="button" id="export-page">تصدير</button>
@@ -180,6 +193,7 @@ input:invalid[aria-invalid=true]{border-color:var(--red)}
   <div id="dialog-content"></div>
 </dialog>
 <div id="print-sheet"></div>
+<script src="vendor/supabase.js"></script>
 <script id="book-data" type="application/json">
 {
   "version": 3,
@@ -679,6 +693,30 @@ function listing(headers, rows, empty = 'لا توجد بيانات مسجّلة
     },value))))));
   return el('div',{class:'table-wrap'},table);
 }
+/* ---------- إعدادات العمل المشترك (Supabase) ----------
+   المفتاح التالي مفتاح عام مخصص للمتصفح، والحماية الفعلية بصلاحيات قاعدة البيانات (RLS):
+   لا يقرأ البيانات أو يعدّلها إلا البريد المضاف في جدول أعضاء الفريق. */
+const CLOUD = {url:'https://wxztvvqppyiemnqxwuyk.supabase.co', key:'sb_publishable_XnhQ4wUDiTqbNuuP_QXJsw_3fuCO1sd'};
+
+// دمج حركات جهاز مع أحدث نسخة أونلاين: تُضاف السجلات الجديدة فقط (غير الموجودة في آخر نسخة متزامنة).
+function mergeBooks(remote, local, base) {
+  const merged = {...remote};
+  for (const key of ['accounts','parties','materials','jobs']) {
+    const known = new Set([...(remote[key] || []),...(base?.[key] || [])].map(item => item.id));
+    merged[key] = [...(remote[key] || []),...(local[key] || []).filter(item => !known.has(item.id))];
+  }
+  const known = new Set([...remote.events,...(base?.events || [])].map(event => event.id));
+  let next = Math.max(remote.nextNo || 1,...remote.events.map(event => event.no + 1),1);
+  const added = local.events.filter(event => !known.has(event.id)).map(event => ({...event,no:next++}));
+  merged.events = [...remote.events,...added];
+  merged.nextNo = next;
+  const last = remote.audit.at(-1)?.time || '';
+  merged.audit = [...remote.audit,...local.audit.filter(row => row.time > last)];
+  merged.revision = Math.max(remote.revision || 0,local.revision || 0) + 1;
+  return {book:merged,added:added.length};
+}
+const idsOf = book => Object.fromEntries(['accounts','parties','materials','jobs','events'].map(key => [key,(book[key] || []).map(item => ({id:item.id}))]));
+
 /* ---------- الرسوم البيانية (SVG بدون مكتبات خارجية) ---------- */
 const SVGNS = 'http://www.w3.org/2000/svg';
 function svg(tag, attributes = {}, ...children) {
@@ -958,6 +996,10 @@ function startFactory() {
   let ledgerFilter = '';
   let ledgerDateFrom = '';
   let ledgerDateTo = '';
+  const cloud = CLOUD.url && CLOUD.key && window.supabase ? window.supabase.createClient(CLOUD.url,CLOUD.key) : null;
+  const BOOK_ID = 'main';
+  const cacheKey = 'crevo-cloud-cache';
+  let cloudOn = false, cloudRev = 0, cloudRole = '', cloudEmail = '', pending = false, syncing = false, base = null, channel = null;
   const localKey = () => 'corian-accounting:' + book.key;
   try {
     const stored = JSON.parse(localStorage.getItem(localKey()));
@@ -981,6 +1023,10 @@ function startFactory() {
 
   function saveNow() {
     try {
+      if (cloudOn) {
+        localStorage.setItem(cacheKey,JSON.stringify({email:cloudEmail,role:cloudRole,cloudRev,pending,base,book}));
+        return true;
+      }
       const current = JSON.parse(localStorage.getItem(localKey()));
       if (current && current.revision >= book.revision) return false;
       localStorage.setItem(localKey(),JSON.stringify(book));
@@ -998,6 +1044,7 @@ function startFactory() {
     if (dialog.open) dialog.close();
     render();
     notify(saved ? message : message + ' استخدم «حفظ نسخة HTML» لحفظ التعديلات في ملف.',!saved);
+    if (cloudOn) void pushCloud();
   }
 
   function open(title,node) {
@@ -1932,13 +1979,15 @@ function startFactory() {
   }
 
   function loadDemo() {
+    if (cloudOn) return notify('البيانات التوضيحية غير متاحة أثناء العمل المشترك حتى لا تختلط ببيانات الفريق. سجّل الخروج واستخدم «العمل على هذا الجهاز فقط» للتجربة.',true);
     const run = () => commit({...demoBook(systemToday()),key:book.key},'تم تحميل البيانات التوضيحية. يمكنك مسحها من صفحة الإعدادات.');
     if (!book.events.length && !book.parties.length && !book.jobs.length) run();
     else confirmation('تحميل بيانات توضيحية','ستحل البيانات التوضيحية محل بياناتك الحالية في هذا المتصفح. نزّل نسخة JSON احتياطية أولًا إن أردت الاحتفاظ ببياناتك.',run);
   }
 
   function clearAll() {
-    confirmation('مسح كل البيانات','سيُمسح كل ما في هذا المتصفح من حركات وعملاء وموردين ومواد وأوامر تصنيع. نزّل نسخة JSON احتياطية أولًا إن أردت الاحتفاظ بها. لا يمكن التراجع.',() => {
+    if (cloudOn && cloudRole !== 'owner') return notify('مسح البيانات المشتركة متاح لمالك الحساب فقط.',true);
+    confirmation('مسح كل البيانات',(cloudOn ? 'تنبيه: البيانات مشتركة، وسيُمسح كل شيء عند جميع أعضاء الفريق. ' : '') + 'سيُمسح كل ما في هذا المتصفح من حركات وعملاء وموردين ومواد وأوامر تصنيع. نزّل نسخة JSON احتياطية أولًا إن أردت الاحتفاظ بها. لا يمكن التراجع.',() => {
       commit({...book,profile:{name:'CREVO'},accounts:[],parties:[],materials:[],jobs:[],audit:[],events:[],nextNo:1},'تم مسح البيانات. يمكنك البدء من جديد.');
     });
   }
@@ -1973,6 +2022,7 @@ function startFactory() {
     });
     const file = el('input',{type:'file',accept:'.json,application/json'});
     file.addEventListener('change',() => { if (file.files.length) void restoreFile(file.files[0]); });
+    if (cloud) content.append(accountBox());
     content.append(box('بيانات المنشأة',[],form));
     content.append(box('دليل الحسابات',[
       btn('إضافة حساب',() => formMaster('accounts'),'primary'),btn('قيد رصيد افتتاحي',() => editEvent('opening'))
@@ -1996,6 +2046,8 @@ function startFactory() {
     copy.querySelector('#dialog').removeAttribute('open');
     for (const id of ['content','dialog-content','print-sheet','navigation','status']) copy.querySelector('#' + id).replaceChildren();
     copy.querySelector('#status').hidden = true;
+    copy.querySelector('.auth-screen')?.remove();
+    copy.querySelector('body').classList.remove('auth-open');
     copy.querySelector('body').classList.remove('print-document');
     blobDownload('CREVO_حسابات.html','<!doctype html>\n' + copy.outerHTML,'text/html;charset=utf-8');
     notify('تم تجهيز نسخة HTML بالبيانات الحالية.');
@@ -2097,13 +2149,307 @@ function startFactory() {
     else location.hash = route;
   }
 
+  /* ---------- العمل المشترك: الدخول والمزامنة ---------- */
+  function syncBadge(text, isError = false) {
+    const badge = $('sync-status');
+    badge.hidden = !text;
+    badge.textContent = text || '';
+    badge.classList.toggle('error',isError);
+  }
+
+  function applyBook(candidate, message) {
+    const next = derive(candidate);
+    book = candidate;
+    state = next;
+    saveNow();
+    render();
+    if (message) notify(message);
+  }
+
+  async function fetchRemote() {
+    const {data,error} = await cloud.from('books').select('data,revision').eq('id',BOOK_ID).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  async function pushCloud() {
+    if (!cloudOn) return;
+    pending = true;
+    saveNow();
+    if (syncing) return;
+    syncing = true;
+    syncBadge('☁ جارٍ الحفظ…');
+    try {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const sent = book;
+        const {data,error} = await cloud.rpc('save_book',{p_id:BOOK_ID,p_data:sent,p_expected:cloudRev});
+        if (error) throw error;
+        if (data > 0) {
+          cloudRev = data;
+          base = idsOf(sent);
+          if (book === sent) {
+            pending = false;
+            saveNow();
+            syncBadge('☁ محفوظ أونلاين');
+            return;
+          }
+          continue;
+        }
+        const remote = await fetchRemote();
+        const {book:merged,added} = mergeBooks(remote.data,book,base);
+        try { derive(merged); } catch {
+          cloudRev = remote.revision;
+          base = idsOf(remote.data);
+          pending = false;
+          applyBook(remote.data);
+          notify('سجّل مستخدم آخر تعديلًا يتعارض مع تعديلك، فتم تحميل أحدث نسخة. راجع آخر حركة وأعد إدخالها إن لزم.',true);
+          return;
+        }
+        cloudRev = remote.revision;
+        base = idsOf(remote.data);
+        applyBook(merged,added ? 'سجّل مستخدم آخر تعديلات في نفس الوقت، فتم دمج حركاتك الجديدة مع أحدث نسخة.' : '');
+      }
+      throw new Error('retry');
+    } catch {
+      syncBadge('⚠ لم يُحفظ أونلاين بعد — سيُعاد تلقائيًا',true);
+    } finally {
+      syncing = false;
+      saveNow();
+    }
+  }
+
+  async function pullRemote(silent = false) {
+    if (!cloudOn || syncing) return;
+    if (pending) return pushCloud();
+    try {
+      const {data,error} = await cloud.from('books').select('revision').eq('id',BOOK_ID).maybeSingle();
+      if (error) throw error;
+      if (data && data.revision > cloudRev) {
+        const remote = await fetchRemote();
+        if (pending || syncing) return;
+        cloudRev = remote.revision;
+        base = idsOf(remote.data);
+        applyBook(remote.data,silent ? '' : 'تم تحديث البيانات بتعديلات من مستخدم آخر.');
+      }
+      syncBadge('☁ محفوظ أونلاين');
+    } catch {
+      syncBadge('⚠ غير متصل — التعديلات محفوظة على الجهاز',true);
+    }
+  }
+
+  function listenRemote() {
+    if (channel) return;
+    channel = cloud.channel('crevo-book').on('postgres_changes',{event:'*',schema:'public',table:'books'},() => void pullRemote()).subscribe();
+  }
+
+  async function cloudStart(session) {
+    cloudEmail = (session.user.email || '').toLowerCase();
+    let cache = null;
+    try { cache = JSON.parse(localStorage.getItem(cacheKey)); } catch {}
+    if (cache && cache.email !== cloudEmail) { localStorage.removeItem(cacheKey); cache = null; }
+    syncBadge('☁ جارٍ الاتصال…');
+    let role, remote;
+    try {
+      const result = await cloud.rpc('claim_owner');
+      if (result.error) throw result.error;
+      role = result.data;
+      if (role) remote = await fetchRemote();
+    } catch {
+      if (!cache) { syncBadge('⚠ تعذّر الاتصال بالإنترنت',true); return showAuth('signin','تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.'); }
+      cloudOn = true; cloudRole = cache.role; cloudRev = cache.cloudRev; base = cache.base; pending = cache.pending;
+      hideAuth();
+      applyBook(cache.book);
+      syncBadge('⚠ غير متصل — التعديلات محفوظة على الجهاز',true);
+      return;
+    }
+    if (!role) return showAuth('notMember');
+    cloudRole = role;
+    cloudOn = true;
+    hideAuth();
+    if (cache?.pending && remote) {
+      base = cache.base;
+      cloudRev = remote.revision;
+      const candidate = remote.revision === cache.cloudRev ? cache.book : mergeBooks(remote.data,cache.book,base).book;
+      try { applyBook(candidate); } catch { applyBook(remote.data); }
+      void pushCloud();
+    } else if (remote) {
+      cloudRev = remote.revision;
+      base = idsOf(remote.data);
+      applyBook(remote.data);
+      syncBadge('☁ محفوظ أونلاين');
+    } else {
+      cloudRev = 0;
+      base = idsOf({});
+      const local = book;
+      const startEmpty = () => { applyBook({...seed,key:book.key,revision:1}); void pushCloud(); };
+      if (local.events.length && local.profile.name.indexOf('بيانات توضيحية') < 0) {
+        open('بدء العمل المشترك',el('div',{class:'fields'},
+          info('لا توجد بيانات أونلاين بعد. هل تريد رفع البيانات الموجودة على هذا الجهاز (' + local.events.length + ' حركة) لتصبح مشتركة مع فريقك؟'),
+          controls(btn('رفع بيانات هذا الجهاز',() => { dialog.close(); applyBook(local); void pushCloud(); },'primary'),
+            btn('البدء ببيانات فارغة',() => { dialog.close(); startEmpty(); }))));
+      } else startEmpty();
+    }
+    listenRemote();
+  }
+
+  const auth = el('div',{class:'auth-screen',hidden:true});
+  document.body.append(auth);
+  function hideAuth() {
+    auth.hidden = true;
+    document.body.classList.remove('auth-open');
+  }
+  function authError(problem) {
+    const text = String(problem?.message || problem || '');
+    if (/invalid login/i.test(text)) return 'البريد أو كلمة المرور غير صحيحة.';
+    if (/not confirmed/i.test(text)) return 'لم يتم تأكيد البريد بعد. افتح رسالة التأكيد في بريدك واضغط الرابط.';
+    if (/already registered|already been registered/i.test(text)) return 'هذا البريد مسجّل بالفعل. اضغط «تسجيل الدخول».';
+    if (/rate limit|too many/i.test(text)) return 'تم إرسال طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.';
+    if (/password/i.test(text) && /least|short|weak/i.test(text)) return 'كلمة المرور ضعيفة أو قصيرة. استخدم 8 خانات على الأقل فيها حروف وأرقام.';
+    if (/fetch|network/i.test(text)) return 'تعذّر الاتصال. تحقق من الإنترنت.';
+    return text || 'حدث خطأ غير متوقع.';
+  }
+  function showAuth(mode = 'signin', message = '') {
+    auth.hidden = false;
+    document.body.classList.add('auth-open');
+    const mark = document.querySelector('.brand-mark').cloneNode(true);
+    const card = el('div',{class:'auth-card'},el('div',{class:'auth-brand'},mark,
+      el('div',{},el('strong',{},'CREVO'),el('small',{},'أشكال تنبض بالحياة · الحسابات والتصنيع'))));
+    const status = el('p',{class:'error-text',role:'alert',hidden:!message},message);
+    const fail = problem => { status.className = 'error-text'; status.textContent = authError(problem); status.hidden = false; };
+    const success = text => { status.className = 'note ok'; status.textContent = text; status.hidden = false; };
+    const email = field('البريد الإلكتروني','email','',{type:'email',required:true});
+    const password = field('كلمة المرور','password','',{type:'password',required:true});
+    for (const node of [email,password]) node.querySelector('input').setAttribute('dir','ltr');
+    email.querySelector('input').setAttribute('autocomplete','email');
+    const links = (...items) => el('div',{class:'auth-links'},...items.map(([text,go]) => btn(text,go)));
+    const localOnly = ['العمل على هذا الجهاز فقط (بدون مشاركة)',() => {
+      localStorage.setItem('crevo-mode','local');
+      hideAuth();
+      syncBadge('💻 على هذا الجهاز فقط');
+    }];
+    const form = (title, fields, submitText, action, extra) => {
+      const submit = el('button',{type:'submit',class:'primary'},submitText);
+      const node = el('form',{},el('h2',{},title),...fields,status,submit,extra);
+      node.addEventListener('submit',async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        status.hidden = true;
+        try { await action(valuesOf(node)); } catch (problem) { fail(problem); } finally { submit.disabled = false; }
+      });
+      return node;
+    };
+    const redirect = location.origin + location.pathname;
+    let body;
+    if (mode === 'signup') {
+      password.querySelector('input').setAttribute('autocomplete','new-password');
+      body = form('إنشاء حساب جديد',[email,password,info('بعد الإنشاء تصلك رسالة تأكيد على بريدك. ثم يضيف مالك الحساب بريدك إلى فريق العمل.')],'إنشاء الحساب',async values => {
+        const {error} = await cloud.auth.signUp({email:values.email.trim(),password:values.password,options:{emailRedirectTo:redirect}});
+        if (error) throw error;
+        success('تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول.');
+      },links(['لديك حساب؟ تسجيل الدخول',() => showAuth('signin')],localOnly));
+    } else if (mode === 'reset') {
+      body = form('استعادة كلمة المرور',[email],'إرسال رابط الاستعادة',async values => {
+        const {error} = await cloud.auth.resetPasswordForEmail(values.email.trim(),{redirectTo:redirect});
+        if (error) throw error;
+        success('أرسلنا رابط تغيير كلمة المرور إلى بريدك.');
+      },links(['رجوع لتسجيل الدخول',() => showAuth('signin')]));
+    } else if (mode === 'newpass') {
+      password.querySelector('input').setAttribute('autocomplete','new-password');
+      body = form('اختر كلمة مرور جديدة',[password],'حفظ كلمة المرور',async values => {
+        const {data,error} = await cloud.auth.updateUser({password:values.password});
+        if (error) throw error;
+        await cloudStart(data.user ? (await cloud.auth.getSession()).data.session : null);
+        notify('تم تغيير كلمة المرور.');
+      });
+    } else if (mode === 'notMember') {
+      body = el('div',{class:'fields'},el('h2',{},'بانتظار إضافتك للفريق'),
+        info('تم الدخول بالبريد ' + cloudEmail + '، لكنه غير مضاف بعد إلى فريق العمل. اطلب من مالك الحساب إضافته من «الإعدادات» ← «فريق العمل»، ثم اضغط «إعادة المحاولة».'),
+        controls(btn('إعادة المحاولة',async () => { const {data} = await cloud.auth.getSession(); if (data.session) cloudStart(data.session); },'primary'),
+          btn('تسجيل الخروج',signOut)));
+    } else {
+      password.querySelector('input').setAttribute('autocomplete','current-password');
+      body = form('تسجيل الدخول',[email,password],'دخول',async values => {
+        const {data,error} = await cloud.auth.signInWithPassword({email:values.email.trim(),password:values.password});
+        if (error) throw error;
+        localStorage.removeItem('crevo-mode');
+        await cloudStart(data.session);
+      },links(['إنشاء حساب جديد',() => showAuth('signup')],['نسيت كلمة المرور؟',() => showAuth('reset')],localOnly));
+    }
+    card.append(body);
+    auth.replaceChildren(card);
+    auth.querySelector('input')?.focus();
+  }
+
+  async function signOut() {
+    try { await cloud.auth.signOut(); } catch {}
+    localStorage.removeItem(cacheKey);
+    localStorage.removeItem('crevo-mode');
+    location.reload();
+  }
+
+  function accountBox() {
+    if (!cloudOn) {
+      return box('العمل المشترك أونلاين',[btn('تسجيل الدخول للعمل المشترك',() => { localStorage.removeItem('crevo-mode'); showAuth('signin'); },'primary')],
+        info('أنت تعمل الآن على هذا الجهاز فقط. سجّل الدخول لتظهر الحركات لكل فريق العمل على أي جهاز.'));
+    }
+    const team = el('div',{class:'fields'});
+    const loadTeam = async () => {
+      const {data,error} = await cloud.from('members').select('email,role').order('added_at');
+      if (error) return team.replaceChildren(info('تعذّر تحميل فريق العمل.','notice'));
+      const rows = data.map(member => [el('bdi',{},member.email),member.role === 'owner' ? tag('المالك') : 'عضو',
+        cloudRole === 'owner' && member.role !== 'owner' ? btn('إزالة',() => confirmation('إزالة عضو','سيفقد ' + member.email + ' صلاحية الدخول إلى بيانات المصنع.',async () => {
+          const {error} = await cloud.from('members').delete().eq('email',member.email);
+          dialog.close();
+          if (error) return notify('تعذّرت الإزالة.',true);
+          notify('تمت إزالة العضو.');
+          loadTeam();
+        }),'small danger') : '—']);
+      const parts = [listing(['البريد الإلكتروني','الصلاحية','الإجراءات'],rows)];
+      if (cloudRole === 'owner') {
+        const input = field('بريد العضو الجديد','email','',{type:'email',required:true});
+        input.querySelector('input').setAttribute('dir','ltr');
+        const add = el('form',{class:'field-grid'},input,el('div',{class:'actions'},el('button',{type:'submit',class:'primary'},'إضافة للفريق')));
+        add.addEventListener('submit',async event => {
+          event.preventDefault();
+          const value = val(add,'email').value.trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return notify('أدخل بريدًا إلكترونيًا صحيحًا.',true);
+          const {error} = await cloud.from('members').insert({email:value,role:'member'});
+          if (error) return notify(/duplicate/i.test(error.message) ? 'هذا البريد مضاف بالفعل.' : 'تعذّرت الإضافة.',true);
+          notify('تمت الإضافة. أرسل له رابط الموقع ليُنشئ حسابه بنفس البريد.');
+          loadTeam();
+        });
+        parts.push(add,info('العضو يفتح رابط الموقع، ويضغط «إنشاء حساب جديد» بنفس البريد، ثم يؤكد بريده ويسجّل الدخول.'));
+      }
+      team.replaceChildren(...parts);
+    };
+    void loadTeam();
+    return box('الحساب والعمل المشترك',[btn('تحديث الآن',() => pullRemote()),btn('تسجيل الخروج',signOut,'danger')],
+      info('مسجّل الدخول بالبريد ' + cloudEmail + (cloudRole === 'owner' ? ' (مالك الحساب)' : ' (عضو)') + '. كل حركة تُحفظ أونلاين وتظهر فورًا لكل أعضاء الفريق.'),
+      el('h3',{},'فريق العمل'),team);
+  }
+
+  async function boot() {
+    navigate();
+    if (!cloud) return;
+    cloud.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') setTimeout(() => showAuth('newpass'),0); });
+    window.addEventListener('online',() => void pullRemote(true));
+    document.addEventListener('visibilitychange',() => { if (document.visibilityState === 'visible') void pullRemote(true); });
+    setInterval(() => { if (document.visibilityState === 'visible') void pullRemote(true); },60000);
+    const recovering = /type=recovery/.test(location.hash);
+    const {data} = await cloud.auth.getSession();
+    if (recovering) return showAuth('newpass');
+    if (data.session) await cloudStart(data.session);
+    else if (localStorage.getItem('crevo-mode') === 'local') syncBadge('💻 على هذا الجهاز فقط');
+    else showAuth('signin');
+  }
+
   $('close-dialog').addEventListener('click',() => dialog.close());
   $('global-add').addEventListener('click',picker);
   $('print-page').addEventListener('click',printCurrent);
   $('export-page').addEventListener('click',exportMenu);
   $('alerts-button').addEventListener('click',() => go('alerts'));
   window.addEventListener('hashchange',navigate);
-  navigate();
+  void boot();
 }
 
 if (typeof document !== 'undefined') {
