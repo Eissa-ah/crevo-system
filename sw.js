@@ -1,6 +1,6 @@
 // يعمل البرنامج بدون إنترنت بعد أول زيارة: يحاول الشبكة أولًا ثم النسخة المحفوظة.
-const CACHE = 'crevo-system-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'vendor/supabase.js'];
+const CACHE = 'crevo-system-v3';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'vendor/supabase.js', 'vendor/qrcode.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

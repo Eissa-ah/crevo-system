@@ -89,6 +89,7 @@ dialog::backdrop{background:#1c1f22a8}
 input:invalid[aria-invalid=true]{border-color:var(--red)}
 .error-text{color:var(--red);font-size:.86rem}
 .attachment-list{display:grid;gap:5px}
+.tax-head .qr{width:130px;margin-top:8px}.tax-head .qr svg{width:100%;height:auto;display:block}
 #dialog img{max-width:100%;max-height:68vh;object-fit:contain}
 #dialog iframe{width:100%;height:min(68vh,620px);border:1px solid var(--line)}
 .print-only,#print-sheet{display:none}
@@ -195,6 +196,7 @@ body.auth-open{overflow:hidden}
 </dialog>
 <div id="print-sheet"></div>
 <script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script id="book-data" type="application/json">
 {
   "version": 3,
@@ -512,11 +514,17 @@ function derive(book, asOf = '9999-12-31') {
           pair(debit,original.account,amount);
           break;
         }
-        case 'expense':
+        case 'expense': {
           need(numberOK(amount) && normalizeText(event.name),'أدخل وصف المصروف ومبلغه.');
           need(event.job || ['6100','6110','6120'].includes(event.debit),'اختر بند المصروف.');
-          pair(event.job ? directCost(event.job,event.group,amount) : event.debit,cashAccount(event.cash),amount);
+          const tax = event.tax ?? 0;
+          need(numberOK(tax,true) && numberOK(amount+tax),'مبلغ ضريبة المصروف غير صالح.');
+          const cash = cashAccount(event.cash);
+          add(event.job ? directCost(event.job,event.group,amount) : event.debit,amount,0);
+          add('1170',tax,0);
+          add(cash,0,amount+tax);
           break;
+        }
         case 'transfer':
           need(numberOK(amount),'أدخل مبلغ التحويل.');
           pair(cashAccount(event.target),cashAccount(event.cash),amount);
@@ -648,6 +656,56 @@ function statements(state, from = '', to = '9999-12-31') {
   position.difference = position.asset-position.liability-position.equity-position.earnings;
   return {balances,cashFlow,income,position,hasOpeningCash};
 }
+// One row per taxable document: the VAT register used for returns and for moving data to an e-invoicing system.
+function vatRecords(state, from = '', to = '9999-12-31') {
+  const records = [];
+  for (const entry of state.entries) {
+    const {event} = entry;
+    if ((from && event.date < from) || event.date > to) continue;
+    const sum = (account, sign) => entry.lines.filter(line => line.account === account)
+      .reduce((total,line) => total + sign * (line.debit-line.credit),0);
+    const output = sum('2130',-1);
+    const input = sum('1170',1);
+    const invoice = state.invoices.get(event.id);
+    const isInvoice = invoice && ['sale','purchase'].includes(event.kind);
+    if (!isInvoice && !output && !input) continue;
+    const sale = isInvoice ? event.kind === 'sale' : Boolean(output);
+    const vat = sale ? output : input;
+    const party = event.party ? state.parties.get(event.party) : null;
+    const base = isInvoice ? invoice.base
+      : Number.isSafeInteger(event.taxBase) && event.taxBase > 0 ? event.taxBase
+      : event.kind === 'expense' ? event.amount
+      : sale ? entry.credit-output : entry.debit-input;
+    records.push({
+      date:event.date, no:event.no, ref:event.ref || '', kind:event.kind, sale,
+      party:party?.name || normalizeText(event.supplier), taxId:party?.taxId || normalizeText(event.taxId),
+      base, vat, total:base+vat, rate:base ? Math.round(vat * 10000 / base) / 100 : 0, name:event.name || ''
+    });
+  }
+  return records;
+}
+function vatSummary(records) {
+  const pick = (sale, taxed) => records.filter(row => row.sale === sale && Boolean(row.vat) === taxed);
+  const total = (rows, key) => rows.reduce((sum,row) => sum+row[key],0);
+  const salesTaxed = pick(true,true), sales0 = pick(true,false), buysTaxed = pick(false,true), buys0 = pick(false,false);
+  return {
+    salesBase:total(salesTaxed,'base'), salesVat:total(salesTaxed,'vat'), salesZero:total(sales0,'base'),
+    buysBase:total(buysTaxed,'base'), buysVat:total(buysTaxed,'vat'), buysZero:total(buys0,'base'),
+    net:total(salesTaxed,'vat') - total(buysTaxed,'vat')
+  };
+}
+function vatNumberOK(value) {
+  return /^3\d{13}3$/.test(value);
+}
+// ZATCA phase-1 QR payload: TLV of seller, VAT number, timestamp, total, VAT, base64 encoded.
+function zatcaQr(seller, vatNo, timestamp, total, vat) {
+  const bytes = [];
+  [seller,vatNo,timestamp,total,vat].forEach((value,index) => {
+    const data = [...new TextEncoder().encode(String(value))];
+    bytes.push(index + 1,data.length,...data);
+  });
+  return btoa(String.fromCharCode(...bytes));
+}
 function serializeData(data) {
   return JSON.stringify(data).replace(/</g,'\\u003c');
 }
@@ -657,7 +715,7 @@ const routes = {
   purchases:'المشتريات والموردون', cash:'البنوك والخزينة', inventory:'المخزون',
   jobs:'أوامر التصنيع', assets:'الأصول الثابتة', reports:'القوائم المالية', charts:'الرسوم البيانية والتحليل', alerts:'التنبيهات', settings:'الإعدادات والنسخ الاحتياطي'
 };
-const reportTypes = {trial:'ميزان المراجعة', income:'قائمة الدخل', position:'المركز المالي', flow:'التدفقات النقدية', ledger:'كشف حساب', vat:'ملخص الضريبة'};
+const reportTypes = {trial:'ميزان المراجعة', income:'قائمة الدخل', position:'المركز المالي', flow:'التدفقات النقدية', ledger:'كشف حساب', vat:'إقرار ضريبة القيمة المضافة', vatlist:'سجل الفواتير الضريبية'};
 const standardExpenses = [['6100','مصروفات المصنع'],['6110','مصروفات إدارية'],['6120','صيانة وتجهيزات تشغيلية']];
 const productTypes = ['كاونتر','ألواح موجية','مشربية مضيئة','تكسية وخلفيات','منتج حسب الطلب'];
 const $ = id => document.getElementById(id);
@@ -1255,6 +1313,7 @@ function startFactory() {
     const lines = el('div',{class:'fields'});
     const isSale = kind === 'sale';
     const subtotal = el('p',{class:'note'});
+    let lastValue = 0;
     const recalc = () => {
       const value = [...lines.children].reduce((total,line) => {
         const data = valuesOf(line);
@@ -1262,6 +1321,7 @@ function startFactory() {
         const qty = readDecimal(data.qty,3);
         return total + (numberOK(price) && numberOK(qty) ? Math.round(price * qty / 1000) : 0);
       },0);
+      lastValue = value;
       subtotal.textContent = 'إجمالي البنود قبل الضريبة ' + money(value) + ' ريال';
     };
     const add = item => {
@@ -1296,10 +1356,32 @@ function startFactory() {
     for (const item of items.length ? items : [{}]) add(item);
     container.append(el('section',{class:'panel'},el('div',{class:'panel-head'},el('h3',{},'بنود الفاتورة'),
       btn('إضافة بند',() => add({}),'small')),lines,subtotal));
-    return () => [...lines.children].map(line => {
+    const reader = () => [...lines.children].map(line => {
       const data = valuesOf(line);
       return {...data,qty:readDecimal(data.qty,3),unit:readDecimal(data.unit,2)};
     });
+    reader.subtotal = () => lastValue;
+    return reader;
+  }
+
+  // Buttons beside a VAT field: add 15% to a pre-tax amount, or split VAT out of a tax-inclusive amount.
+  function vatTools(grid, baseOf, inclusiveTarget) {
+    const taxInput = val(grid,'tax');
+    const put = cents => { taxInput.value = money(cents).replace(/,/g,''); };
+    const buttons = [btn('احسب 15%',() => {
+      const base = baseOf();
+      if (!numberOK(base)) return notify('أدخل المبلغ قبل الضريبة أولًا.',true);
+      put(Math.round(base * 15 / 100));
+    },'small')];
+    if (inclusiveTarget) buttons.push(btn('المبلغ شامل الضريبة؟ افصلها',() => {
+      const target = val(grid,inclusiveTarget);
+      const gross = readDecimal(target.value,2);
+      if (!numberOK(gross)) return notify('اكتب المبلغ الإجمالي شامل الضريبة في خانة المبلغ أولًا.',true);
+      const base = Math.round(gross * 100 / 115);
+      target.value = money(base).replace(/,/g,'');
+      put(gross-base);
+    },'small'));
+    taxInput.closest('label').after(el('div',{class:'actions'},...buttons));
   }
 
   function journalLines(container,values) {
@@ -1345,6 +1427,8 @@ function startFactory() {
       jobField.addEventListener('change',toggle);
       toggle();
     };
+    const taxParty = () => grid.append(field('اسم المورد في الفاتورة','supplier',data.supplier),
+      field('الرقم الضريبي للمورد','taxId',data.taxId,{maxlength:15}));
     const source = (label,list) => grid.append(field(label,'link',data.link,{values:[...noSelection,...list],required:true}));
     let readLines;
     switch (kind) {
@@ -1355,9 +1439,10 @@ function startFactory() {
           const choices = field('أمر التصنيع','job',data.job,{values:optional(orderOptions(),'بدون أمر تصنيع')});
           grid.append(choices);
         }
-        grid.append(field('تاريخ الاستحقاق','due',data.due,{type:'date'}),numeralField('ضريبة الفاتورة','tax',data.tax));
+        grid.append(field('تاريخ الاستحقاق','due',data.due,{type:'date'}),numeralField('ضريبة القيمة المضافة على الفاتورة','tax',data.tax));
         name('بيان الفاتورة');
         readLines = invoiceItems(formBody,kind,data.items || []);
+        vatTools(grid,() => readLines.subtotal());
         break;
       case 'openAR':
       case 'openAP':
@@ -1396,7 +1481,11 @@ function startFactory() {
         amount(); name('بيان التسوية',kind === 'settleAdvance'); break;
       }
       case 'expense':
-        name('بيان المصروف أو التكلفة',true); cash('جهة الصرف'); amount(); direct(); break;
+        name('بيان المصروف أو التكلفة',true); cash('جهة الصرف'); amount('المبلغ قبل الضريبة'); direct();
+        taxParty();
+        grid.append(numeralField('ضريبة القيمة المضافة (لو الفاتورة ضريبية)','tax',data.tax));
+        vatTools(grid,() => readDecimal(val(grid,'amount').value,2),'amount');
+        break;
       case 'transfer':
         cash('الحساب المحوّل منه');
         grid.append(field('الحساب المحوّل إليه','target',data.target || '1010',{values:cashOptions()}));
@@ -1432,7 +1521,11 @@ function startFactory() {
       case 'opening':
       case 'journal':
         name('بيان القيد',true);
-        if (kind === 'journal') grid.append(field('تصنيف التدفق النقدي','flow',data.flow || 'operating',{values:Object.entries(flows)}));
+        if (kind === 'journal') {
+          grid.append(field('تصنيف التدفق النقدي','flow',data.flow || 'operating',{values:Object.entries(flows)}));
+          taxParty();
+          grid.append(numeralField('المبلغ الخاضع للضريبة (لو في سطر ضريبة)','taxBase',data.taxBase));
+        }
         readLines = journalLines(formBody,data.lines || []);
         break;
     }
@@ -1443,6 +1536,11 @@ function startFactory() {
       const entry = {...values,id:old.id || newId(),no:old.no || book.nextNo,kind};
       if ('amount' in entry) entry.amount = readDecimal(entry.amount,2);
       if ('tax' in entry) entry.tax = readDecimal(entry.tax,2);
+      if ('taxBase' in entry) {
+        entry.taxBase = readDecimal(entry.taxBase,2);
+        if (!entry.taxBase) delete entry.taxBase;
+      }
+      need(!entry.taxId || vatNumberOK(entry.taxId),'الرقم الضريبي لازم يكون 15 رقم يبدأ وينتهي بـ 3.');
       if ('qty' in entry) entry.qty = readDecimal(entry.qty,3);
       if (readLines) entry[['purchase','sale'].includes(kind) ? 'items' : 'lines'] = readLines();
       entry.attachments = await getFiles();
@@ -1488,7 +1586,9 @@ function startFactory() {
       const parent = book.events.find(item => item.id === event.link);
       if (parent) identity.push(['الحركة الأصلية',eventLabel(parent) + ' · ' + eventNo(parent)]);
     }
-    const body = el('div',{class:'fields'},listing(['البند','القيمة'],identity));
+    const body = el('div',{class:'fields'});
+    if (invoice && event.kind === 'sale') body.append(taxInvoiceHead(event,invoice));
+    body.append(listing(['البند','القيمة'],identity));
     if (invoice && event.items) {
       const items = event.items.map(item => [
         item.label || state.materials.get(item.material)?.name || '',
@@ -1514,6 +1614,29 @@ function startFactory() {
         }),'danger')));
     }
     return body;
+  }
+
+  // Seller/buyer tax identity and the ZATCA phase-1 QR code on sales invoices.
+  function taxInvoiceHead(event,invoice) {
+    const profile = book.profile;
+    const buyer = state.parties.get(event.party) || {};
+    const title = buyer.taxId ? 'فاتورة ضريبية' : 'فاتورة ضريبية مبسطة';
+    const seller = profile.legalName || profile.name;
+    const rows = [['البائع',seller],['الرقم الضريبي للبائع',profile.vatNo || 'لم يُسجّل بعد (الإعدادات ← بيانات المنشأة)']];
+    if (profile.crNo) rows.push(['السجل التجاري',profile.crNo]);
+    if (profile.address) rows.push(['العنوان',profile.address]);
+    rows.push(['المشتري',buyer.name || '—']);
+    if (buyer.taxId) rows.push(['الرقم الضريبي للمشتري',buyer.taxId]);
+    const head = el('section',{class:'panel tax-head'},el('h3',{},title),listing(['البيان','القيمة'],rows,'',false));
+    if (profile.vatNo && typeof qrcode === 'function') {
+      const qr = qrcode(0,'M');
+      qr.addData(zatcaQr(seller,profile.vatNo,event.date + 'T00:00:00Z',(invoice.total / 100).toFixed(2),(invoice.tax / 100).toFixed(2)));
+      qr.make();
+      const holder = el('div',{class:'qr','aria-label':'رمز QR للفاتورة'});
+      holder.innerHTML = qr.createSvgTag({cellSize:3,margin:2,scalable:true});
+      head.append(holder);
+    }
+    return head;
   }
 
   function confirmation(title,text,handler) {
@@ -1836,12 +1959,21 @@ function startFactory() {
         [totals.hasOpeningCash ? 'رصيد النقد الختامي المسجّل' : 'صافي النقد منذ بدء التسجيل',flow.closing]
       ];
     } else if (kind === 'vat') {
-      const inputs = totals.balances.get('1170');
-      const outputs = totals.balances.get('2130');
-      const collected = outputs.credit-outputs.debit;
-      const paid = inputs.debit-inputs.credit;
-      rows = [['ضريبة المخرجات المسجّلة للفترة',collected],['ضريبة المدخلات المسجّلة للفترة',paid],['صافي ضريبة الفترة',collected-paid]]
-        .filter(([,value]) => value);
+      const sum = vatSummary(vatRecords(state,from,to));
+      heads = ['البند','المبلغ قبل الضريبة','ضريبة القيمة المضافة'];
+      numeric = [1,2];
+      rows = [
+        ['المبيعات الخاضعة للنسبة الأساسية 15%',sum.salesBase,sum.salesVat],
+        ['المبيعات بدون ضريبة (صفرية أو معفاة)',sum.salesZero,0],
+        ['المشتريات والمصروفات الخاضعة للنسبة الأساسية 15%',sum.buysBase,sum.buysVat],
+        ['المشتريات بدون ضريبة',sum.buysZero,0],
+        ['صافي الضريبة المستحقة للفترة (موجب = عليك، سالب = لك)',0,sum.net]
+      ];
+    } else if (kind === 'vatlist') {
+      heads = ['التاريخ','رقم القيد','النوع','رقم الفاتورة','الطرف','الرقم الضريبي للطرف','قبل الضريبة','الضريبة','الإجمالي','النسبة %','البيان'];
+      numeric = [6,7,8];
+      rows = vatRecords(state,from,to).map(row => [row.date,row.no,row.sale ? 'مبيعات' : 'مشتريات',row.ref,row.party,row.taxId,
+        row.base,row.vat,row.total,row.rate,row.name]);
     } else {
       heads = ['التاريخ','القيد','البيان','مدين','دائن','الرصيد مدين موجب'];
       numeric = [3,4,5];
@@ -1879,13 +2011,14 @@ function startFactory() {
         return;
       }
       const dataset = calc();
-      const note = reportKind === 'vat' ? info('يعرض الملخص الضريبة المدخلة في المستندات والقيود خلال الفترة.')
+      const note = reportKind === 'vat' ? info('الأرقام بنفس خانات إقرار ضريبة القيمة المضافة في بوابة الهيئة. اختر فترة الإقرار (شهر أو ربع سنة) من التواريخ.')
+        : reportKind === 'vatlist' ? info('كل فاتورة أو قيد فيه ضريبة. «تصدير CSV» يطلّع ملف جاهز للمحاسب أو للنقل إلى نظام فوترة مربوط بالهيئة.')
         : ['position','flow'].includes(reportKind) && !dataset.totals.hasOpeningCash ?
           info('تستند القيم إلى القيود المسجّلة. يُستكمل رصيد النقد عند إدخال الرصيد الافتتاحي.','notice') : null;
       const period = [reportKind === 'position' ? '' : reportFrom,reportTo].filter(Boolean).join(' إلى ');
       result.replaceChildren(info(period ? 'الفترة ' + period : 'جميع التواريخ المسجّلة'),note || el('span'),
         listing(dataset.heads,dataset.rows.map(row => row.map((value,index) => dataset.numeric.includes(index) ?
-          (value === 0 && ['trial','ledger'].includes(reportKind) ? '—' : amountText(value)) : value)), 'لا توجد قيم مسجّلة للفترة.'));
+          (value === 0 && ['trial','ledger','vatlist'].includes(reportKind) ? '—' : amountText(value)) : value)), 'لا توجد قيم مسجّلة للفترة.'));
       if (reportKind === 'trial' && dataset.rows.length) {
         const total = dataset.rows.at(-1);
         const matched = total[2] === total[3] && total[4] === total[5] && total[6] === total[7];
@@ -2013,13 +2146,22 @@ function startFactory() {
   }
 
   function showSettings() {
-    const fields = el('div',{class:'field-grid'},field('اسم المنشأة','name',book.profile.name,{required:true}));
-    const form = el('form',{},fields,controls(el('button',{type:'submit',class:'primary'},'حفظ اسم المنشأة')));
+    const profile = book.profile;
+    const fields = el('div',{class:'field-grid'},field('اسم المنشأة','name',profile.name,{required:true}),
+      field('الاسم القانوني كما في السجل التجاري','legalName',profile.legalName || ''),
+      field('الرقم الضريبي للمنشأة (15 رقم)','vatNo',profile.vatNo || '',{maxlength:15}),
+      field('رقم السجل التجاري','crNo',profile.crNo || '',{maxlength:20}),
+      field('العنوان الوطني','address',profile.address || ''));
+    const form = el('form',{},fields,info('الرقم الضريبي والسجل والعنوان بيظهروا على الفاتورة الضريبية ورمز QR، وبيتنقلوا مع البيانات لأي نظام فوترة مربوط بالهيئة.'),
+      controls(el('button',{type:'submit',class:'primary'},'حفظ بيانات المنشأة')));
     form.addEventListener('submit',event => {
       event.preventDefault();
-      const name = normalizeText(val(fields,'name').value);
+      const read = key => normalizeText(val(fields,key).value);
+      const name = read('name');
       if (!name) return notify('أدخل اسم المنشأة.',true);
-      commit({...book,profile:{name}},'تم حفظ الاسم.');
+      const vatNo = read('vatNo').replace(/[٠-٩]/g,digit => String(digit.charCodeAt(0)-1632));
+      if (vatNo && !vatNumberOK(vatNo)) return notify('الرقم الضريبي لازم يكون 15 رقم يبدأ وينتهي بـ 3.',true);
+      commit({...book,profile:{...profile,name,legalName:read('legalName'),vatNo,crNo:read('crNo'),address:read('address')}},'تم حفظ بيانات المنشأة.');
     });
     const file = el('input',{type:'file',accept:'.json,application/json'});
     file.addEventListener('change',() => { if (file.files.length) void restoreFile(file.files[0]); });
